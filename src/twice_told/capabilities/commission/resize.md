@@ -1,0 +1,1 @@
+Return the complete manuscript with title separate. Bring the measured body within the requested whitespace word range. Use the measured shortfall or excess to plan how much to change. Preserve commitments, voice and ending. Dramatize an important missing experience if short, compress repetition if long. Keep reasoning outside the prose.

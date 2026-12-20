@@ -1,0 +1,1 @@
+Write three independent English short fiction teasers for prospective readers. Use supplied alternatives in order or invent three distinct directions. Show the situation, who wants what and the pressure drawing them into action. Protect the central revelation and ending. Do not include production notes. Length limits refer to the future manuscript.

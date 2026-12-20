@@ -1,0 +1,5 @@
+{
+  "manifest": "src/twice_told/SMART_TOOL.md",
+  "cli_argv": ["twice-told"],
+  "deterministic_smoke": ["manifest"]
+}
