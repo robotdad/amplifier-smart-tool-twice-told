@@ -1,6 +1,6 @@
 # Twice Told Smart Tool
 
-Twice Told turns a premise into three story pitches, develops a selection into short fiction and supports independent reading, editing and revision. Factual reporting and serial continuity remain future work.
+Twice Told develops pitches, drafts narrative prose and supports independent reading, editing, revision and comparisons across manuscripts. Drafts based on supplied reporting need independent fact checking. Evidence management and serial continuity remain future work.
 
 Save `{"mode":"pitch","text":"A museum buys its first missing exhibit."}` as `brief.json`. With Codex signed in, run from this checkout
 
@@ -10,7 +10,11 @@ uv run --extra codex twice-told commission --request brief.json --directory muse
 
 Commissioning pitches reveal their endings. Use `"mode":"teaser"` for spoiler-free invitations or `"mode":"repitch"` to develop one existing opening into a complete proposal. Check the returned status and read the pitches separately. To commission a story, put the selected pitch in a new brief as `text`, set `mode` to `write` and use a fresh directory.
 
-Independent practitioners can use [one role at a time](docs/01-library.md#independent-practitioners) or set a model and perspective per role in managed commissions. Four contract amendments for this experiment await review.
+Independent practitioners can use [one role at a time](docs/01-library.md#independent-practitioners) or set a model and perspective per role in managed commissions. See the [contract index](contracts/README.md) for approved promises and proposed amendments.
+
+For a first editorial assessment without the brief or another reader's judgment, use `assess`. For a contested review, `challenge` can collect independent reports before a structured exchange. The [library reference](docs/01-library.md#commission) describes what each participant receives.
+
+For [optional development](docs/01-library.md#optional-development-and-reassessment), try two story directions or one scene two ways. Give a fresh editor or critic only the manuscript. Compare an opening reader’s response with a whole-text reading, audit a diagnosis against the page or revisit an issue after revision. Keep advice separate from the owner’s constraints.
 
 ## Product review
 

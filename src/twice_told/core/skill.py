@@ -15,7 +15,7 @@ DISTRIBUTION = "twice-told"
 CAPABILITIES = (
     Capability(
         "commission",
-        "Pitch, draft, write, read, edit or revise short fiction.",
+        "Commission narrative prose, review one work or check range across manuscripts.",
         model_backed=True,
         skill="capabilities/commission/skills/skill_commission.md",
     ),

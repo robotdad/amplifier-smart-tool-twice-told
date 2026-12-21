@@ -131,7 +131,7 @@ def commission(
     model: Annotated[str | None, typer.Option()] = None,
     reasoning_effort: Annotated[ReasoningEffort, typer.Option()] = DEFAULT_INTELLIGENCE_REASONING_EFFORT,
 ) -> None:
-    """Develop fiction or review supplied prose. Model-backed."""
+    """Develop narrative prose or review supplied manuscripts. Model-backed."""
     try:
         assignment = lib.Commission.model_validate_json(request.read_text(encoding="utf-8-sig"))
     except (OSError, UnicodeError, ValidationError) as error:

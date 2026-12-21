@@ -27,7 +27,7 @@ async def commission(
     reasoning_effort: ReasoningEffort = DEFAULT_INTELLIGENCE_REASONING_EFFORT,
     intelligence: Intelligence | None = None,
 ) -> dict[str, Any]:
-    """Run or resume a model-backed fiction or editorial commission in its own directory."""
+    """Run or resume a model-backed narrative or editorial commission in its own directory."""
     return await narrative.commission(
         request=request,
         directory=directory,

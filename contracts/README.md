@@ -2,7 +2,13 @@
 
 **All seven contracts approved 18 December 2026 | Commissions and continuity amended 19 December 2026**
 
-Four amendments await owner review. Approval below refers to the baseline.
+The revision to promise 8 in Narrative commissions covers human review briefs and optional condensed development. It awaits owner review.
+
+The owner approved [editorial practice](editorial-practice.md) 5 on 21 December 2026. It covers whether participants can plausibly act on what they know.
+
+The owner approved [editorial practice](editorial-practice.md) 9 on 21 December 2026. It covers independent discovery, optional discussion and selection of a single test in contested reviews.
+
+The earlier invocation and recovery amendment and the proposed form and range additions in contracts 1 and 3 await review.
 
 Each includes an example check and identifies the decisions it leaves open.
 
@@ -10,11 +16,11 @@ Each includes an example check and identifies the decisions it leaves open.
 
    What is the writer being asked to deliver, and where does the commission end?
 
-2. [Creative exploration and direction](creative-direction.md) (amendment proposed)
+2. [Creative exploration and direction](creative-direction.md) (amended 20 December 2026)
 
    What did the creator choose, and how far does that choice carry?
 
-3. [Reading, editing and revision](editorial-practice.md) (amendment proposed)
+3. [Reading, editing and revision](editorial-practice.md) (amended 20 December 2026)
 
    What did a reader understand from this version, and what should an editor preserve?
 
@@ -26,7 +32,7 @@ Each includes an example check and identifies the decisions it leaves open.
 
    What can we responsibly say, show or imply given this evidence?
 
-6. [Creative artifacts and interchange](creative-artifacts.md) (amendment proposed)
+6. [Creative artifacts and interchange](creative-artifacts.md) (amended 20 December 2026)
 
    Which versions, dependencies and decisions travel with the work?
 

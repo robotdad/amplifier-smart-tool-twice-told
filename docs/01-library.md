@@ -7,6 +7,28 @@ A failure the library can name raises `TwiceToldError` from `twice_told.schemas`
 
 ## Commission
 
+Use `lib.Commission(mode="challenge", text=manuscript)` for a contested review. Omit direction. Keep optional `roles` general enough to avoid giving away the intended reading. Choose how to collect the first two reports.
+
+- By default a reader records friction (R) and the editor investigates it and adds discoveries (E).
+- With `discovery="independent"` the reader and editor each get the manuscript alone. Both reports are saved before either is shared.
+- With `discovery="huddle"` those independent reports are followed by a reader question and an editor reply in separate calls. Each sees both reports. The editor also sees the question. Each can add one finding (Q1 or H1) or none. Keep the comments even if neither adds a finding. They can change the interpretation of a passage.
+
+Optional `objections` are attributed note handoffs for this revision (P), introduced after discovery and any discussion. If there are findings, the writer answers and the editor rules in separate calls. Only a `test` ruling triggers a further call for selection. Expect two, four or five calls, plus two for a huddle. Inspect `findings.json` for the original reports, any exchange and the material seen at each turn. No revision is made.
+
+Start with `result["priority"]`. It is null if nothing was eligible. Otherwise `choice` names one eligible ID or `none` if the editor declines. Read `reason`, `experiment` (empty for none), `protect` and `reconsider_if` together. Only a selected test enters the editorial handoff's priorities. A test is advisory.
+
+`result["findings"]` keeps all original observations, sources, responses and judgments by ID. `test` means eligible, `retain-risk` keeps a cost visible and `answered` explains why the concern is closed. `findings.json` includes the revision, turns, first reports and selection. The handoff assessment carries this record as JSON for `redraft`. Use a new directory for reviews made with earlier formats.
+
+For an unprompted editorial assessment use `assess` with the manuscript alone. Inspect `handoff.report.assessment` as well as `priorities`. Editors test consequential actions from each participant's position, including what the telling may have supplied only in retrospect. A plausible scene can pass without a repair. This check also informs editing, editorial audits and pitch reviews within their existing calls.
+
+`condensed` takes a selected premise or pitch in `text` and stops at `condensed.md` (650 to 850 body words by default). Review the voice, turns and ending. After selection pass its exact contents in `approved_condensed` to a fresh `draft` or `write` with the original assignment, evidence and updated direction. The result records `approved_revision`. See the writer's `author_decisions` in the stage JSON.
+
+For prose use `"length":"natural"` for no target or `"length":1500` for an approximate target. Both skip automatic resizing. For hard limits use `minimum` and `maximum` instead, equal for an exact count. Condensed copies require a budget. For pitches a length refers to the eventual manuscript.
+
+`review-brief` is the standard handoff for human selection once a manuscript exists. Pass its exact contents in `text`, including the ending. Optional `direction` can adjust the emphasis or approximate summary length. Omit length fields. A writer summarizes and quotes, a cold reader sees only the summary, and an editor checks it against the manuscript and advises on the work. Open `brief.html`, with the source folded away. Use `result.json` for the source revision, summary, excerpt, judgment and issues. Address any `needs-review` before delivery. The source remains in `source.md`. Re-brief after changes. For a new story, choose its own length independently, then run this mode in a fresh directory. Use `pitch` for unwritten proposals.
+
+The brief takes three model calls plus one possible retry for a quotation mismatch. The summary runs before the reader and editor. This review does not confer a finished editorial or independent reading status on the manuscript. The HTML contains the entire text. Keep it within the same audience permissions as the source.
+
 Model-backed. Use `lib.Commission` to validate an assignment, then await `lib.commission`. For example, inside an async function
 
 ```python
@@ -31,6 +53,8 @@ In `pitch` mode one call develops three complete proposals. Each gets its own re
 
 ### Independent practitioners
 
+Keep initial readings isolated. For editorial fit pass the actual commission in `direction` to `edit` or to `diagnose` with a matched reading. For recurring habits across work use `Commission(mode="range-check", text=first, companions=[second, third])`. One critic sees all supplied manuscripts together without direction. The result includes an ordered list of SHA-256 `revisions` and an editorial `report` with assessment, strengths to protect and priorities. It issues no single-work handoff.
+
 Use one directory per assignment. A single agent can run a managed commission, or different agents can do one job each. The caller owns the personas and decides which advice travels. For example, inside an async function with a string `text` and a Path `root`
 
 ```python
@@ -54,6 +78,52 @@ draft = await run("redraft", editorial=advice, reading=reading, minimum=550, max
 Check available model IDs locally. Each of these modes makes one model call. All roles share the provider and reasoning effort. A role model overrides the call default. Writing includes pitch generation, revision and resizing. Editing includes pitch review. Every reading uses the reader. Only the active profile enters a stage prompt directly. Reports deliberately carry attribution and perspective forward. The local request retains all supplied roles, so give independent agents only their own inputs.
 
 A caller can supply a handoff from elsewhere. Use a nonblank `origin`, `perspective`, nonempty `material_seen` list, `revision` (lowercase SHA-256 of the exact UTF-8 text including title and whitespace) and `report`. For reading supply strings `retelling`, `experience`, `preserve` and a string list `blocking_issues`. For editorial supply strings `protect`, `assessment` and a string list `priorities`. See `lib.Commission.model_json_schema()` for the full shape. A digest checks text identity. It cannot authenticate a claim of independence. Screen profiles for spoilers and preserve separate agent comments. Redraft produces an unverified draft even when in range. Cold-read the exact new text in a fresh directory.
+
+### Optional development and reassessment
+
+A delegated author decision may specify exact wording in the report, for example `{"note":"Keep the question open","retain":["Who was there?"],"omit":["Obviously"]}`. Both lists are optional. Matching uses literal, case-sensitive substrings of the delivered title and body. The tool retains a noncompliant draft and returns `needs-review` with `choice_conflicts`. This check does not determine whether a passage honors a broader artistic intention.
+
+For a disputed finding, `mode="audit"` accepts the exact manuscript and one matching `editorial` handoff without direction. The editor checks the reviewer's claims against the source and returns a new editorial handoff. Use it as advice, with the original retained. As with any model judgment, inspect the quotes yourself.
+
+To distinguish first impressions from hindsight, send only an exact prefix to a fresh `cold-read`. Keep its result. Obtain a separate whole-text reading. On `diagnose` supply `opening={"text": prefix, "reading": prefix_handoff}` alongside the whole-text `reading`. The opening must be a proper prefix and both digests must match. This samples two independent responses. It cannot track one person's changing mind.
+
+Every operation below uses one model-backed stage. Each accepts the same per-role configuration as above, now including `critic`. Existing managed calls do not start extra stages. Stage completion says that the report exists. The writer retains the decision.
+
+```python
+# Inside an async function. Use a different folder for each job.
+async def report(folder, mode, text, **fields):
+    job = lib.Commission(mode=mode, text=text, **fields)
+    result = await lib.commission(job, root / folder, agent_provider="amplifier-agent")
+    if result["status"] != "complete":
+        raise RuntimeError(result["next"])
+    return result["handoff"]
+
+
+paths = await report("paths", "develop", premise)
+scenes = await report("scenes", "scene-test", premise, advice=[paths])
+# The writer can now draft with the original premise and advice=[paths, scenes].
+# For an existing manuscript, begin with the next three independent calls.
+first = await report("first", "assess", manuscript)
+reader = await report("reader", "cold-read", manuscript)
+critic = await report("critic", "critique", manuscript)
+editor = await report("weigh", "diagnose", manuscript, reading=reader, advice=[first])
+trial = await report("trial", "scene-test", manuscript, advice=[editor])
+request = lib.Commission(mode="redraft", text=manuscript, reading=reader, editorial=editor, advice=[trial, critic])
+result = await lib.commission(request, root / "revision", agent_provider="amplifier-agent")
+if result["status"] == "complete":
+    new = (root / "revision/draft.md").read_bytes().decode("utf8")
+    if new != manuscript:
+        current = await report("fresh", "cold-read", new)
+        comparison = await report(
+            "comparison", "revisit", new, reading=current, earlier={"text": manuscript, "reading": reader}
+        )
+```
+
+`develop` returns conviction, first_path, second_path and recommendation. `assess` uses the editorial report shape. `critique` returns reading, counterreading and at_risk. `scene-test` keeps question, first_scene, second_scene and tradeoff in the handoff. `revisit` returns persistence, decision (keep or test) and rationale. Each is attached to its input revision, including a premise when used. Only revisit takes a prior version, matched separately. A comparison can inform a trial on the newer revision. It cannot replace a fresh reading.
+
+A scene test uses six fresh calls. The writer finds three questions, tries each in prose and records a provisional preference before advice. Each reader gets one excerpt alone. The writer then weighs the three readings and any advice, selects one question and tests it two ways. Inspect `result["trials"]` for each question, text and attributed reading. Compare `result["provisional"]["favorite"]` with `result["selected"]` (both one-based). These are experiments. A finished work needs its own reading.
+
+Reserve direction for constraints. Use advice for fallible contributions. Use author_choice only for delegated decisions on draft and redraft. Both notes and choices use the usual handoff with a report containing a nonblank note. Caller assertions about identity and authority cannot be authenticated by the digest. The named profiles are included in local receipts, so use a new agent context with just audience material for independent work.
 
 ## Intelligence
 

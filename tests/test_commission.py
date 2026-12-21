@@ -19,14 +19,107 @@ REVIEW = {**EDIT, "blocking_issues": []}
 OPTIONS = {"pitches": [{"title": "T", "body": s} for s in ("first", "second", "third")]}
 
 
+async def test_form_and_evidence_reach_writer_and_editor_only(tmp_path: Path) -> None:
+    job = lib.Commission(mode="write", text="Records", direction="A factual investigation", minimum=3, maximum=3)
+    engine = fake(STORY, READ, EDIT, STORY, READ)
+    await lib.commission(job, tmp_path, intelligence=engine)
+    prompts = [c.args[0].initial_message for c in engine.start.await_args_list]
+    for i in (0, 2, 3):
+        assert "A factual investigation" in prompts[i]
+        assert "independent lines of inquiry" in prompts[i]
+        assert "use only supplied evidence" in prompts[i]
+    for i in (1, 4):
+        assert "investigation" not in prompts[i]
+        assert "independent lines of inquiry" not in prompts[i]
+    assert "strongest evidence against a fit" in prompts[2]
+    assert ["Test the scene as lived" in p for p in prompts] == [False, False, True, False, False]
+
+
+async def test_unaided_editor_tests_action_without_leaking_the_target(tmp_path: Path) -> None:
+    text = "The gate rose. Bea crossed the yard."
+    engine = fake({**EDIT, "priorities": []})
+    job = lib.Commission(mode="assess", text=text)
+    out = await lib.commission(job, tmp_path, intelligence=engine)
+    call = engine.start.await_args.args[0]
+    assert call.text_only
+    assert call.resume is None
+    assert "minor participants" in call.initial_message
+    assert "most charitable staging" in call.initial_message
+    assert "no repair is warranted" in call.initial_message
+    assert "gatekeeper" not in call.initial_message.lower()
+    assert json.loads(call.initial_message[call.initial_message.index("\n{") :]) == {"manuscript": text}
+    assert out["handoff"]["material_seen"] == ["manuscript"]
+    assert out["handoff"]["report"]["priorities"] == []
+    assert out["steps"] == ["assess"]
+
+
+async def test_range_check_isolated_ordered_and_recoverable(tmp_path: Path) -> None:
+    job = lib.Commission(
+        mode="range-check", text="One", companions=["Two"], roles={"critic": lib.Practitioner(model="observer")}
+    )
+    engine = fake(EDIT)
+    outcome = await lib.commission(job, tmp_path, intelligence=engine)
+    assert outcome["revisions"] == [sha256(v.encode()).hexdigest() for v in ("One", "Two")]
+    assert outcome["report"] == EDIT
+    assert engine.start.await_args.args[0].model == "observer"
+    assert "paired short anchors" in engine.start.await_args.args[0].initial_message
+    await lib.commission(job, tmp_path, intelligence=engine)
+    assert engine.start.await_count == 1
+    job.companions = ["Changed"]
+    with pytest.raises(TwiceToldError):
+        await lib.commission(job, tmp_path, intelligence=engine)
+
+
+@pytest.mark.parametrize("companions", [None, [], [" "], [" One "], ["A", "A"]])
+def test_range_needs_distinct_inputs(companions: list[str] | None) -> None:
+    with pytest.raises(ValidationError):
+        lib.Commission(mode="range-check", text="One", companions=companions)
+
+
+def test_range_keeps_brief_and_unrelated_texts_out_of_single_reads() -> None:
+    with pytest.raises(ValidationError):
+        lib.Commission(mode="range-check", text="One", companions=["Two"], direction="pick one")
+    with pytest.raises(ValidationError):
+        lib.Commission(mode="cold-read", text="One", companions=["Two"])
+
+
 def fake(*outputs: dict) -> Mock:
     engine = Mock(implementation="test")
     engine.start = AsyncMock(side_effect=[Mock(result=AsyncMock(return_value=AgentResult(output=o))) for o in outputs])
     return engine
 
 
+@pytest.mark.parametrize("passages", [["a", "b", " a "], ["a", " ", "c"], ["a", "b"]])
+async def test_scene_trial_needs_three_passages(tmp_path: Path, passages: list[str]) -> None:
+    job = lib.Commission(mode="scene-test", text="Source")
+    engine = fake({"questions": ["a?", "b?", "c?"]}, {"passages": passages, "favorite": 1, "rationale": "cost"})
+    with pytest.raises(TwiceToldError):
+        await lib.commission(job, tmp_path, intelligence=engine)
+    assert engine.start.await_count == 2
+    assert not (tmp_path / "handoff.json").exists()
+
+
+async def test_scene_trial_recovers_without_repeating_first_impressions(tmp_path: Path) -> None:
+    job = lib.Commission(mode="scene-test", text="Source", direction="private intention")
+    samples = {"passages": ["one", "two", "three"], "favorite": 1, "rationale": "cost"}
+    engine = fake({"questions": ["a?", "b?", "c?"]}, samples, READ, {})
+    with pytest.raises(TwiceToldError):
+        await lib.commission(job, tmp_path, intelligence=engine)
+    assert (tmp_path / "reaction-1.json").exists()
+    assert not (tmp_path / "handoff.json").exists()
+    selection = {"selected": 2, "question": "b?", "first_scene": "a", "second_scene": "b", "tradeoff": "sound"}
+    retry = fake(READ, READ, selection)
+    result = await lib.commission(job, tmp_path, intelligence=retry)
+    assert retry.start.await_count == 3
+    prompt = retry.start.await_args_list[0].args[0].initial_message
+    assert '"two"' in prompt
+    assert "private intention" not in prompt
+    assert result["selected"] == 2
+    assert result["trials"][0]["reading"]["report"] == READ
+
+
 async def test_practitioners_are_local_to_each_job(tmp_path: Path) -> None:
-    roles: dict[Literal["writer", "reader", "editor"], lib.Practitioner] = {
+    roles: dict[Literal["writer", "reader", "editor", "critic"], lib.Practitioner] = {
         job: lib.Practitioner(name=job, perspective=f"{job} lens", model=f"{job}-model")
         for job in ("writer", "reader", "editor")
     }
@@ -135,6 +228,8 @@ async def test_repitched_opening_is_reviewed_as_a_standalone_story(tmp_path: Pat
     assert "private source" not in reader
     assert "private source" not in editor
     assert "missing opening" in editor
+    assert "Test the scene as lived" in editor
+    assert "Test the scene as lived" not in reader + writer
     assert result["pitches"][0]["revision"] == sha256((tmp_path / "pitch-1.md").read_bytes()).hexdigest()
 
 
@@ -216,3 +311,115 @@ async def test_bounded_repairs_report_shortfall(tmp_path: Path) -> None:
     assert result["status"] == "needs-review"
     assert result["body_words"] == 3
     assert engine.start.await_count == 7
+
+
+async def test_condensed_then_natural(tmp_path: Path) -> None:
+    review = tmp_path / "review"
+    writer = fake(STORY)
+    job = lib.Commission(mode="condensed", text="investigate", minimum=3, maximum=3)
+    result = await lib.commission(job, review, intelligence=writer)
+    assert result["outputs"] == ["condensed.md"]
+    assert result["steps"] == ["condensed"]
+    assert "independent lines of inquiry" in writer.start.await_args.args[0].initial_message
+    copy = (review / "condensed.md").read_bytes().decode()
+    full = lib.Commission(mode="write", text="investigate", approved_condensed=copy, length="natural")
+    draft = {**STORY, "body": "a longer new text"}
+    engine = fake(draft, READ, EDIT, draft, READ)
+    done = await lib.commission(full, tmp_path / "full", intelligence=engine)
+    assert done["approved_revision"] == result["revision"]
+    assert done["body_words"] == 4
+    assert done["status"] == "complete"
+    for i, c in enumerate(engine.start.await_args_list):
+        msg = c.args[0].initial_message
+        assert ("three more words" in msg) == (i in (0, 2, 3))
+        assert "minimum" not in msg
+        assert "maximum" not in msg
+        assert "middle of the body word range" not in msg
+        assert "requested range" not in msg
+
+
+async def test_review_budget(tmp_path: Path) -> None:
+    job = lib.Commission(mode="condensed", text="test")
+    assert (job.minimum, job.maximum) == (650, 850)
+    result = await lib.commission(job, tmp_path, intelligence=fake(STORY))
+    assert result["status"] == "needs-review"
+
+
+async def test_approximate_does_not_resize(tmp_path: Path) -> None:
+    job = lib.Commission(mode="write", text="test", length=20)
+    engine = fake(STORY, READ, EDIT, STORY, READ)
+    result = await lib.commission(job, tmp_path, intelligence=engine)
+    assert result["status"] == "complete"
+    assert result["body_words"] == 3
+    assert "about 20 body words" in engine.start.await_args_list[0].args[0].initial_message
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"length": True},
+        {"length": 0},
+        {"length": "natural", "minimum": 2700},
+        {"length": 1000, "maximum": 1500},
+        {"mode": "condensed", "length": "natural"},
+        {"mode": "condensed", "approved_condensed": "text"},
+        {"approved_condensed": " "},
+    ],
+)
+def test_incompatible_length_and_selection(fields: dict[str, object]) -> None:
+    with pytest.raises(ValidationError):
+        lib.Commission.model_validate({"mode": "draft", "text": "premise", **fields})
+
+
+SUMMARY = {"summary": "A question costs Mira her job.", "excerpt": "What about <me>?"}
+DECISION = {"recommendation": "Keep the ending.", "concerns": ["The job is vague."], "blocking_issues": []}
+
+
+async def test_review_brief_integrity_and_replay(tmp_path: Path) -> None:
+    text = "Mira\n\nWhat about <me>?\n\n<script>work()</script>"
+    req = lib.Commission(
+        mode="review-brief", text=text, direction="radio treatment", roles={"editor": lib.Practitioner(model="second")}
+    )
+    engine = fake(SUMMARY, READ, DECISION)
+    result = await lib.commission(req, tmp_path, intelligence=engine)
+    assert result["status"] == "complete"
+    assert result["revision"] == sha256(text.encode()).hexdigest()
+    assert result["summary_words"] == 6
+    assert (tmp_path / "source.md").read_bytes() == text.encode()
+    html = (tmp_path / "brief.html").read_text(encoding="utf8")
+    assert "<script>" not in html
+    assert "What about &lt;me&gt;?" in html
+    assert "Keep the ending." in html
+    calls = [c.args[0] for c in engine.start.await_args_list]
+    assert "radio treatment" in calls[0].initial_message
+    assert SUMMARY["summary"] in calls[1].initial_message
+    for hidden in ("<me>", "radio treatment", "2700", "3300"):
+        assert hidden not in calls[1].initial_message
+    assert calls[2].model == "second"
+    assert "<me>" in calls[2].initial_message
+    assert await lib.commission(req, tmp_path, intelligence=engine) == result
+    assert engine.start.await_count == 3
+
+
+async def test_brief_repairs_excerpt_and_reports_issues(tmp_path: Path) -> None:
+    req = lib.Commission(mode="review-brief", text=SUMMARY["excerpt"])
+    engine = fake(
+        dict(SUMMARY, excerpt="invented"),
+        SUMMARY,
+        dict(READ, blocking_issues=["who?"]),
+        dict(DECISION, blocking_issues=["unsupported ending"]),
+    )
+    r = await lib.commission(req, tmp_path, intelligence=engine)
+    assert r["status"] == "needs-review"
+    assert r["blocking_issues"] == ["who?", "unsupported ending"]
+    assert r["brief"] == SUMMARY
+
+
+async def test_brief_refuses_unverified_quotation(tmp_path: Path) -> None:
+    with pytest.raises(TwiceToldError, match="absent"):
+        await lib.commission(
+            lib.Commission(mode="review-brief", text="Not the quote."), tmp_path, intelligence=fake(SUMMARY, SUMMARY)
+        )
+    assert not (tmp_path / "brief.html").exists()
+    with pytest.raises(ValidationError):
+        lib.Commission(mode="review-brief", text="source", length=750)

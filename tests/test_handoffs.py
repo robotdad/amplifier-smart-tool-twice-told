@@ -15,7 +15,7 @@ REVISION = sha256(TEXT.encode()).hexdigest()
 READ = {"retelling": "lost oar", "experience": "reader reaction", "blocking_issues": [], "preserve": "oar"}
 EDIT = {"protect": "oar", "assessment": "editor advice", "priorities": []}
 STORY = {"title": "Adrift", "body": "An oar passed.", "author_decisions": "kept the oar"}
-ORIGIN = {"origin": "Kit", "perspective": "sailor", "material_seen": ["text"], "revision": REVISION}
+ORIGIN = {"origin": "Reader A", "perspective": "sailor", "material_seen": ["text"], "revision": REVISION}
 
 
 def engine_for(output: dict) -> Mock:
@@ -32,7 +32,7 @@ async def test_separate_calls_round_trip(tmp_path: Path, include_reading: bool) 
             "mode": "cold-read",
             "text": TEXT,
             "roles": {
-                "reader": {"name": "Kit", "perspective": "sailor"},
+                "reader": {"name": "Reader A", "perspective": "sailor"},
                 "writer": {"name": "Ann", "perspective": "private writer plan"},
             },
         }
@@ -48,9 +48,10 @@ async def test_separate_calls_round_trip(tmp_path: Path, include_reading: bool) 
     result = await lib.commission(diagnose, tmp_path / "edit", intelligence=editor)
     assert result["steps"] == ["editor"]
     assert "reader reaction" in editor.start.await_args.args[0].initial_message
+    assert "Test the scene as lived" in editor.start.await_args.args[0].initial_message
     assert result["handoff"] == json.loads((tmp_path / "edit/handoff.json").read_bytes())
     assert result["handoff"]["report"] == EDIT
-    assert "reading from Kit" in result["handoff"]["material_seen"]
+    assert "reading from Reader A" in result["handoff"]["material_seen"]
     writer = engine_for(STORY)
     request = lib.Commission(
         mode="redraft",

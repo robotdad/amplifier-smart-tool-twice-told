@@ -9,6 +9,10 @@ use_cases:
     Develop three commissioning pitches with endings, request spoiler-free teasers or commission a story from a selected pitch.
   - >-
     Investigate a confusing passage, edit a manuscript or revise it with creative direction.
+  - >-
+    Explore two story directions, compare scene trials and obtain independent developmental or critical readings.
+  - >-
+    Prepare a commissioning brief from an existing manuscript with a verified voice sample, full arc and separate editorial judgment.
 platforms:
   - linux
   - macos
@@ -37,8 +41,8 @@ wrapper over it, so anything you can do from the shell you can also do from Pyth
 
 ## When to reach for it
 
-- Use `commission` for short fiction and editorial work. See `commission --help` for request modes and recovery.
-- Factual reporting and serial continuity are outside this first release.
+- Use `commission` to draft across forms or inspect recurring habits with `range-check`. See `commission --help` for request modes and recovery.
+- Supply verified evidence for factual drafts. Reporting, independent fact checking and serial continuity remain external.
 
 ## Before writing code
 

@@ -434,8 +434,8 @@ def _submission_schema(request: AgentRequest) -> dict[str, Any]:
         return PERMISSIVE_SCHEMA
     fields: dict[str, Any] = {}
     for key, field in properties.items():
-        if isinstance(field, dict) and field.get("type") == "string":
-            fields[key] = {"type": "string"}
+        if isinstance(field, dict) and field.get("type") in ("string", "integer"):
+            fields[key] = {"type": field["type"]}
         elif isinstance(field, dict) and field.get("type") == "array" and field.get("items") == {"type": "string"}:
             fields[key] = {"type": "array", "items": {"type": "string"}}
         else:

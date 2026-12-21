@@ -11,6 +11,8 @@ metadata:
 
 Develops three standalone pitches from a premise, writes short fiction and offers reader responses, editing and revision of supplied prose.
 
+For human selection of existing work use commission mode `review-brief`. Follow `twice-told commission --help` for the brief, its checks and full source.
+
 ## Install
 
 Clone https://github.com/robotdad/amplifier-smart-tool-twice-told and run from the checkout with uv.

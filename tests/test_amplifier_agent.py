@@ -381,9 +381,13 @@ async def test_the_result_text_is_the_final_message_of_the_turn_without_the_mess
 
 
 async def test_text_only_exposes_flat_response_fields(world: Callable[..., FakeWorld]) -> None:
-    fields = {"title": {"type": "string"}, "notes": {"type": "array", "items": {"type": "string"}}}
+    fields = {
+        "title": {"type": "string"},
+        "notes": {"type": "array", "items": {"type": "string"}},
+        "selected": {"type": "integer"},
+    }
     schema = {"type": "object", "properties": fields, "required": list(fields)}
-    answer = {"title": "Story", "notes": []}
+    answer = {"title": "Story", "notes": [], "selected": 2}
     fake = world(submits(answer))
     result = await (await AmplifierAgentIntelligence().start(request(text_only=True, output_schema=schema))).result()
     assert result.output == answer

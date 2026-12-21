@@ -1,6 +1,6 @@
 # Creative artifacts and interchange
 
-**Proposed amendment | Baseline approved 18 December 2026**
+**Approved 18 December 2026 | Amended 20 December 2026**
 
 **For other tools, practitioners exchanging work and future agents continuing a project.**
 
@@ -14,7 +14,7 @@
 
 4. Shared references identify the object, its revision and the aspect used. A character's established biography, an author's observation about that character and a proposed costume remain distinguishable.
 
-5. A handoff identifies what the recipient may rely on, which creative choices remain open and which unresolved issues might affect the receiving work. A portable reading or diagnosis names its source, perspective, material seen and exact text revision alongside the report. Reject a missing attribution or a revision mismatch before using the report. Keep later agent commentary distinguishable from the tool’s report.
+5. A handoff identifies what the recipient may rely on, which creative choices remain open and which unresolved issues might affect the receiving work. A portable report, scene trial or delegated choice names its source, perspective, material seen and exact text revision alongside the report. Reject a missing attribution or a revision mismatch before using the report. Keep later agent commentary distinguishable from the tool’s report. A comparison identifies both revisions and keeps each observation with the version it concerns.
 
 6. Changes to a dependency make affected results discoverable for reassessment. A previously successful evaluation does not silently apply to changed material.
 
