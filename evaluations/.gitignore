@@ -1,0 +1,12 @@
+*
+!.gitignore
+!*.py
+!definitions.json
+!README.md
+!RESEARCH.md
+!report.html
+!annotations.html
+!ANNOTATIONS.md
+!integrated.html
+!FRAMEWORK.md
+!AGENTS.md

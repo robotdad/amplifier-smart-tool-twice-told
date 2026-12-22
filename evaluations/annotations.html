@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twice Told | Narrative annotations</title>
+<style>
+body{margin:0;background:#f8f7f1;color:#19332f;font:16px/1.5 system-ui}main{margin:auto;max-width:1140px;padding:46px 5% 90px}
+h1,h2{font:normal 46px/1.16 Georgia;margin:14px 0}h2{font-size:31px;margin-top:38px}p{max-width:85ch}
+small{font-weight:700;color:#386457;letter-spacing:.1em}a{color:#216356}
+.box{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;background:white;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:9px 12px;border-bottom:1px solid #dde5de}th{background:#dce9e1}td:first-child,th:first-child{text-align:left}tr:hover{background:#ffefda}
+select{background:white;color:inherit;padding:9px;font:inherit;border-radius:5px;border:1px solid #79968f;max-width:100%}
+nav{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+details{padding:12px 16px;background:#fff;margin:6px 0;border-left:4px solid #94aea5}
+summary{cursor:pointer}details p{font:18px/1.5 Georgia}details b{color:#9c5323}
+#strip{display:grid;gap:4px;margin-top:16px}.line{display:flex;gap:1px;height:23px}
+.line>span{flex:1;min-width:1px} .E{background:#218578}.B{background:#6a74aa}.I{background:#ce743a}.U{background:#bfbeb9}
+</style>
+<main>
+<small>TWICE TOLD &nbsp; / &nbsp; PRIVATE STUDY</small>
+<h1>What happens, and how is it told?</h1>
+<p id="intro"></p>
+<p><a href="#effects">Matched comparisons</a> &nbsp; <a href="#evidence">Inspect passages</a> &nbsp; <a href="analysis.json">Analysis data</a></p>
+<h2>Does the change depend on the writer?</h2>
+<p id="defn">A new event adds an independent action. An added detail changes how a pitch event happens. A plain retelling keeps the same event without a concrete addition. Each resolved unit gets one of the three labels. A long scene can cover several units.</p>
+<nav><select id="arm" aria-label="Comparison condition"></select></nav>
+<p>Each cell shows the change from baseline in percentage points for <strong>A / B</strong>. Orange marks decreases, blue increases. A white cell can mean little change or disagreement. Event and detail shares use resolved event units. Foreground, background and interior shares use all units.</p>
+<div class="box" id="contrast"></div>
+<h3>Compare baseline and condition</h3>
+<nav><select id="metric" aria-label="Measure"></select></nav>
+<p>Read each annotator separately. Change is the average paired difference in percentage points. Higher shows how often the second condition exceeded the baseline. The same pitches recur across writers.</p>
+<div class="box" id="families"></div>
+<h2>Where the annotators agree</h2>
+<nav><select id="group" aria-label="Agreement group"></select></nav>
+<div class="box" id="agreement"></div>
+<p>Each unit counts once. Kappa adjusts for agreement expected from the two label distributions. The source comparison keeps only units both models call events with a resolved source. Exact anchors compare pitch references only where both agree the event is pitch-linked. Shared labels can still be wrong.</p>
+<p><a href="contrasts.csv">Download comparisons by group</a></p>
+<h2 id="effects">Differences between finished works</h2>
+<nav><select id="scope" aria-label="Breakdown"></select></nav>
+<p>Each matched pair counts equally. Both columns under each model show mean percentages. Changes are percentage points. Higher counts how often the second condition exceeded the baseline. Choose a measure to see individual pairs.</p>
+<div class="box" id="effectsTable"></div>
+<p>Added events uses each model's own set of resolved event units. The common set keeps units where both identify an event. Mode changes and event-to-interior transitions exclude adjacent pairs with an uncertain mode. Sensitivity checks drop units touching double quotes or weight each unit by its word count. All percentage changes are descriptive.</p>
+<h3 id="selected"></h3>
+<div class="box" id="pairs"></div>
+<h2 id="evidence">Read the evidence</h2>
+<nav><select id="story" aria-label="Work"></select><select id="filter" aria-label="Filter"><option value="different">Any disagreement</option><option value="mode">Different mode</option><option value="source">Added vs supplied</option><option value="both">Both added</option><option value="pitch">Both supplied</option><option value="all">All units</option></select></nav>
+<div id="strip"></div>
+<p>Top row A, bottom row B. <strong style="color:#218578">Events</strong>, <strong style="color:#6a74aa">background</strong>, <strong style="color:#b65d23">interior</strong> and uncertain in gray. Each stripe is one unit in story order. Expand a passage to compare pitch references in context.</p>
+<details><summary>Full numbered pitch</summary><div id="pitch"></div></details>
+<p id="total"></p><div id="examples"></div>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const $=id=>document.getElementById(id),d=JSON.parse($('data').textContent),fmt=(x,n=1)=>x==null?'--':x.toFixed(n);
+const rowTitle=r=>[r.writer,r.premise,r.arm,r.id].join(' / '),stories=new Map(d.stories.map(r=>[r.id,r]));
+$('intro').textContent=d.stories.length+' finished works, '+d.units.length+' fixed units. A is '+d.models[0]+'. B is '+d.models[1]+'. Each model saw the pitch and one anonymous story at a time.';
+function grid(id,heads,rows){
+ const t=document.createElement('table'),h=t.createTHead().insertRow(),b=t.createTBody();
+ for(const s of heads){const c=document.createElement('th');c.textContent=s;h.append(c)}
+ for(const r of rows){const tr=b.insertRow();for(const x of r){
+   const cell=tr.insertCell();
+   if(Array.isArray(x)){
+     cell.textContent=x.map(v=>(v>0?'+':'')+fmt(v)).join(' / ');
+     const [a,b]=x;
+     if(a*b>0)cell.style.backgroundColor='rgba('+(a<0?'224,142,73':'74,157,187')+','+Math.min(.52,Math.min(Math.abs(a),Math.abs(b))/26)+')'
+   }else cell.textContent=x;
+ }}
+ $(id).replaceChildren(t)
+}
+function options(id,rows,fn){for(const [key,text] of rows)$(id).add(new Option(text,key));$(id).onchange=fn}
+const criteria={mode:'Narrative mode',event:'Event / none / uncertain',joint:'Source, including none and uncertain',source:'Source among shared events',anchor:'Exact pitch reference'};
+if(d.details)Object.assign(criteria,{independent:'New event vs pitch-linked',new_vs_detail:'New event vs detail when both see invention',detail:'Detail vs plain when both see pitch link'});
+else $('defn').textContent='Earlier two-way source scheme. Added details were grouped with supplied events.';
+function subset(val){return val===''?d:d.groups[Number(val)]}
+function concordance(){
+ const g=$('group').value,x=g===''?d.overall:g.startsWith('arm:')?d.by_arm[g.slice(4)]:subset(g).agreement;
+ grid('agreement',['Decision','Same','Eligible','Agreement','Kappa'],Object.entries(criteria).map(([k,name])=>{
+ const a=x[k];return [name,a.matches,a.n,fmt(a.percent)+'%',fmt(a.kappa,2)]}))
+}
+const names={added:'New events (% resolved)',...(d.details?{detail:'Added details (% resolved)',plain:'Plain retelling (% resolved)',elaboration:'Details (% pitch-linked)',commonD:'Details (% common set)',D:'Details (% all units)'}:{}),common:'New events (% common set)',A:'New events (% all units)',P:d.details?'Plain (% all units)':'Pitch supplied (% all units)',N:'No event',uncertain:'Uncertain source',E:'Foreground event / speech',I:'Interior experience',B:'Background',U:'Uncertain mode',switch:'Mode changes',EI:'Event followed by interior'};
+for(const [key,label] of [['unquoted','unquoted'],['weighted','word weighted'],['unquoted_weighted','unquoted, word weighted']]){
+ names[key+'_E']='Foreground, '+label;names[key+'_added']='Added, '+label;
+ if(d.details)names[key+'_detail']='Details, '+label;
+}
+function match(k,m,g=subset($('scope').value)){
+ const both=k==='common'||k==='commonD',key=both?(k==='common'?'A':'D')+(m==='a'?'1':'2'):k;
+ return g.comparisons.find(x=>x.arm===$('arm').value&&x.metric===key&&x.annotator===(both?'common':m))}
+function effects(){
+ const arm=$('arm').value;
+ const fields=d.details?['added','detail','E','B','I']:['added','E','B','I'];
+ const captions=d.details?['New events','Added details','Foreground','Background','Interior']:['Added','Foreground','Background','Interior'];
+ grid('contrast',['Writer group',...captions],[d,...d.groups.filter(g=>g.field!=='premise')].map(g=>[g===d?'All pairs':g.field+' / '+g.name,...fields.map(k=>['a','b'].map(m=>match(k,m,g).delta))]));
+ const metric=$('metric').value;
+ const headers=['A','B'].flatMap(m=>[m+' '+d.baseline,m+' '+arm,'Change','Higher']);
+ const summary=r=>[fmt(r.baseline),fmt(r.other),(r.delta>0?'+':'')+fmt(r.delta),r.higher+' / '+r.pairs.length];
+ grid('families',['Group',...headers],[d,...d.groups].map(g=>[g===d?'All pairs':g.field+' / '+g.name,...['a','b'].flatMap(m=>summary(match(metric,m,g)))]));
+ $('selected').textContent=names[metric]+' by pair';
+ grid('effectsTable',['Measure',...['A','B'].flatMap(m=>[m+' '+d.baseline,m+' '+arm,'Change','Higher'])],Object.entries(names).map(([k,name])=>[name,...['a','b'].flatMap(m=>{
+ const r=match(k,m);return [fmt(r.baseline),fmt(r.other),fmt(r.delta),r.higher+' / '+r.pairs.length]})]));
+ const k=$('metric').value,groups=new Map();
+ for(const m of ['a','b'])for(const [id,other,x,y] of match(k,m).pairs){
+ if(!groups.has(id))groups.set(id,[stories.get(id).writer+' / '+stories.get(id).premise+' / '+stories.get(id).pitch_hash.slice(0,6),id,other,'--','--']);
+ groups.get(id)[m==='a'?3:4]=fmt(y-x)}
+ grid('pairs',['Writer and premise',d.baseline,arm,'A change','B change'],[...groups.values()].sort())
+}
+function add(node,tag,str){const p=document.createElement(tag);p.textContent=str;node.append(p);return p}
+function read(){
+ const r=stories.get($('story').value),items=d.units.filter(x=>x.id===r.id),mode=$('filter').value;
+ $('pitch').replaceChildren();for(const s of r.anchors)add($('pitch'),'p',s);
+ $('strip').replaceChildren();for(const m of ['a','b']){
+ const line=add($('strip'),'div','');line.className='line';for(const x of items){const t=add(line,'span','');t.className=x[m][0];t.title=x.unit+' '+x[m].join(' ')}}
+ const modes={E:'Event',I:'Interior',B:'Background',U:'Unclear'},desc=([m,s])=>modes[m]+' / '+({A:'new event',N:'no event',U:'unclear'}[s]||(s[0]==='D'?'added detail, pitch ':'supplied, pitch ')+s.slice(1));
+ $('examples').replaceChildren();let count=0;
+ for(const [i,x] of items.entries()){
+ const [a,b]=[x.a[1][0],x.b[1][0]];
+ if(!({all:true,mode:x.a[0]!==x.b[0],source:['AP','PA','AD','DA'].includes(a+b),detail:a+b==='DD',split:['AD','DA'].includes(a+b),both:a+b==='AA',pitch:a+b==='PP',different:x.a.join()!=x.b.join()})[mode])continue;
+ count++;const t=add($('examples'),'details','');const s=add(t,'summary','#'+x.unit+'   A '+desc(x.a)+'   |   B '+desc(x.b));
+ add(s,'p',x.text);
+ if(i)add(t,'p','Before: '+items[i-1].text);if(i+1<items.length)add(t,'p','After: '+items[i+1].text);
+ for(const p of new Set([x.a[1],x.b[1]].filter(v=>'PD'.includes(v[0])).map(v=>v.slice(1))))add(t,'b','Pitch '+r.anchors[Number(p)-1]);
+ }
+ $('total').textContent=count+' of '+items.length+' units shown.';
+}
+const scopes=d.groups.map((g,i)=>[String(i),g.field+' / '+g.name]);
+options('scope',[['','All works'],...scopes],effects);
+options('group',[['','All works'],...Object.keys(d.by_arm).map(k=>['arm:'+k,k]),...scopes],concordance);
+if(d.details)options('filter',[['detail','Both added detail'],['split','Independent event vs detail']],read);
+options('arm',[...new Set(d.comparisons.map(x=>x.arm))].map(k=>[k,k]),effects);
+options('metric',Object.entries(names),effects);options('story',d.stories.map(r=>[r.id,rowTitle(r)]).sort((a,b)=>a[1].localeCompare(b[1])),read);
+$('filter').onchange=read;concordance();effects();read();
+</script></html>

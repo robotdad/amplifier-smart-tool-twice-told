@@ -1,0 +1,180 @@
+[
+  [
+    "Syntax",
+    [
+      "depth",
+      "Mean clause depth",
+      "For each parsed sentence take the deepest chain of subordinate links. Average across sentences. Zero means no detected subordinate link."
+    ],
+    [
+      "nested",
+      "Nested sentences (%)",
+      "Share of sentences with at least two subordinate links on one path."
+    ],
+    [
+      "clauses",
+      "Subordinate links / 100",
+      "Adverbial, relative, clausal modifier, subject or complement links per 100 nonpunctuation tokens, including nonfinite clauses."
+    ],
+    [
+      "link",
+      "Dependency span",
+      "Mean distance between a word and its grammatical head in nonpunctuation tokens."
+    ],
+    [
+      "pos3",
+      "Grammar pattern variety (%)",
+      "Distinct share in moving windows of 50 consecutive part-of-speech triples. Triples stay within a sentence. Windows may span sentences."
+    ],
+    [
+      "parsed",
+      "Parser sentence length",
+      "Mean nonpunctuation tokens per parser sentence. This tokenizer separates some contractions. Compare with the next row for the dialogue check."
+    ]
+  ],
+  [
+    "Quotation and narration",
+    [
+      "unquoted",
+      "Unquoted sentence length",
+      "Mean parser tokens for sentences with no word inside double quotes. Mixed sentences drop out."
+    ],
+    [
+      "quote",
+      "Quoted words (%)",
+      "Percentage of word tokens inside straight or curly double quotes. Includes quotations of text as well as speech."
+    ],
+    [
+      "quote_count",
+      "Quoted spans / 1,000",
+      "Number of nonempty quoted spans per 1,000 words. Speakers are not identified."
+    ],
+    [
+      "quote_run",
+      "Words per quoted span",
+      "Mean number of words in a nonempty quoted span. Undefined if none."
+    ],
+    [
+      "qpron",
+      "Pronouns inside quotes (%)",
+      "Share of nonpunctuation parser tokens tagged PRON in quoted text."
+    ],
+    [
+      "npron",
+      "Pronouns outside quotes (%)",
+      "Same measure outside double quotation marks."
+    ],
+    [
+      "qverb",
+      "Verbs inside quotes (%)",
+      "Share tagged VERB, excluding auxiliaries."
+    ],
+    [
+      "nverb",
+      "Verbs outside quotes (%)",
+      "Same measure outside double quotation marks."
+    ]
+  ],
+  [
+    "Perspective - follow-up",
+    [
+      "first",
+      "I / me / my family (%)",
+      "I, me, my, mine, myself outside double quotes. Counts split contractions. This is a cue to viewpoint, not a narrator label."
+    ],
+    [
+      "we",
+      "We / us / our family (%)",
+      "We, us, our, ours, ourselves in unquoted prose."
+    ],
+    [
+      "third",
+      "He / she / they families (%)",
+      "Personal, object, possessive and reflexive forms in unquoted prose. Excludes it."
+    ]
+  ],
+  [
+    "Literal recurrence",
+    [
+      "repeated",
+      "Reused triples (%)",
+      "Occurrences beyond the first of any consecutive three lowercased word tokens, as a share of all triples. Punctuation ignored."
+    ],
+    [
+      "gap",
+      "Typical return distance",
+      "Story median words between consecutive starts of the same word triple, excluding distances under three. Table averages these medians."
+    ],
+    [
+      "far",
+      "Distant returns / 1,000",
+      "Recurrences after at least one quarter of the story's word count per 1,000 words. Common phrases count too."
+    ],
+    [
+      "repeats",
+      "Returns per story",
+      "Total exact three-word returns at least three words from the previous start."
+    ],
+    [
+      "overlap",
+      "Sentence overlap (%)",
+      "Adjacent sentences' distinct shared words divided by their combined distinct vocabulary, averaged across the story."
+    ]
+  ],
+  [
+    "Length and vocabulary",
+    [
+      "words",
+      "Words per story",
+      "Word tokens in body prose only. Internal apostrophes stay within a word."
+    ],
+    [
+      "chars",
+      "Characters per word",
+      "Mean normalized token length, including internal apostrophes."
+    ],
+    [
+      "mattr",
+      "Local variety (%)",
+      "Mean distinct word share in overlapping 50-word windows."
+    ],
+    [
+      "mtld",
+      "Sustained variety (MTLD)",
+      "Mean forward and reverse length of segments ending when the type-token ratio falls to 0.72. Includes fractional final segments."
+    ]
+  ],
+  [
+    "Rhythm and progression",
+    [
+      "sent",
+      "Words per sentence",
+      "Rule-based segmentation on final punctuation with common abbreviation exceptions. Same method as the first pass."
+    ],
+    [
+      "sent_sd",
+      "Sentence length variation",
+      "Population standard deviation in rule-based sentence length, in words."
+    ],
+    [
+      "para",
+      "Words per paragraph",
+      "Mean words per nonempty line. Sensitive to line-break conventions."
+    ],
+    [
+      "opener",
+      "Repeated openings (%)",
+      "Consecutive nonempty paragraphs with the same first word."
+    ],
+    [
+      "comma",
+      "Commas / 100 words",
+      "Comma marks divided by word count times 100."
+    ],
+    [
+      "article",
+      "Article change (pp)",
+      "Percentage of a, an and the in the last fifth minus the first fifth. A narrow measure of grammatical change."
+    ]
+  ]
+]

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finished works | Twice Told</title>
+<style>
+body{background:#f9f8f4;color:#1f3335;font:16px/1.5 system-ui;margin:3rem auto;padding:0 5%;max-width:1120px}
+h1,h2{font:normal clamp(30px,4vw,48px) Georgia;margin:10px 0}h2{font-size:30px;margin-top:2rem}
+small,th{font-weight:650;letter-spacing:.06em;font-size:.8rem;color:#41675d}
+nav{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+select{color:inherit;background:#fff;padding:8px;border:1px solid #8da9a1;border-radius:5px;font:inherit}
+div{overflow:auto}table{width:100%;border-collapse:collapse;background:white;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{text-align:right;padding:9px 12px;border-bottom:1px solid #e1e6df}th:first-child,td:first-child{text-align:left}
+th{background:#e4eee9}tr:hover{background:#f8f4df}p{max-width:78ch}details{white-space:normal;min-width:220px;max-width:48ch}
+summary{cursor:pointer}a{color:#166459}
+</style>
+<main>
+<small>TWICE TOLD &nbsp; / &nbsp; PRIVATE EVALUATION</small>
+<h1>What recurs across stories?</h1>
+<p>Each pair contains two finished works from different premises in the same condition. Patterns in any supplied pitch are excluded. Each pattern counts once per pair.</p>
+<nav><label>Pattern <select id="feature"><option value="verb_object">Verb + object</option><option value="words4">4 words</option><option value="words5">5 words</option><option value="words6">6 words</option></select></label>
+<label>Compare <select id="mode"><option value="same">Same writer</option><option value="different">Different writers</option></select></label></nav>
+<p><strong>Rate</strong> counts shared patterns per 1,000 distinct patterns pooled over pairs. <strong>Remaining</strong> counts matches after removing the most frequent shared pattern in each row. Reused stories make pairs dependent.</p>
+<div id="cross"></div>
+<p>Variation in topic, length, prompt and parsing can all affect recurrence. A repeated action may serve different purposes. <a href="evidence.json">Inspect matches by story ID</a></p>
+<h2>Who else used it?</h2>
+<p>Patterns shared across premises in at least one condition, ordered by total works. Each work counts once, including isolated uses in other groups. Change the pattern type above to explore other lists.</p>
+<label>Expression <select id="choice"></select></label>
+<div id="prevalence"></div>
+<h2>Matched writing measures</h2>
+<nav><label>Writer <select id="author"></select></label> <label>Condition <select id="arm"></select></label></nav>
+<p>Expand a measure for its definition. Each row uses complete pairs. Higher counts positive differences, regardless of desirability.</p>
+<div id="profile"></div>
+<p><a href="stories.json">Story records</a> &middot; <a href="run.json">Run details</a></p>
+</main>
+<script id="source" type="application/json">__DATA__</script>
+<script>
+const el=id=>document.getElementById(id), [sections,matched,cross,occurrences]=JSON.parse(el('source').textContent);
+function grid(id,headers,rows){
+ const t=document.createElement('table'),h=t.createTHead().insertRow(),body=t.createTBody();
+ for(const label of headers){const th=document.createElement('th');th.textContent=label;h.append(th)}
+ for(const row of rows){const tr=body.insertRow();for(const x of row){const td=tr.insertCell();td.append(x??'--')}}
+ el(id).replaceChildren(rows.length?t:'No eligible pairs for this comparison.');
+}
+function number(x){return x==null?'--':x.toFixed(2)}
+function expressions(){
+ const counts=new Map(),list=el('choice');list.replaceChildren();
+ for(const r of occurrences)if(r.feature===el('feature').value)for(const x of r.found)counts.set(x,(counts.get(x)||0)+1);
+ for(const [x,count] of [...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])))list.add(new Option(x+' ('+count+')',x));
+}
+function paint(){
+ const groups=new Map();
+ for(const r of occurrences)if(r.feature===el('feature').value){
+   const k=JSON.stringify([r.writer,r.arm]);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);
+ }
+ grid('prevalence',['Writer','Condition','Works','Premises','Story IDs'],[...groups.keys()].sort().map(k=>{
+   const works=groups.get(k),uses=works.filter(r=>r.found.includes(el('choice').value));
+   const breadth=xs=>new Set(xs.map(r=>r.premise)).size;
+   return [...JSON.parse(k),uses.length+' / '+works.length,breadth(uses)+' / '+breadth(works),uses.map(r=>r.id).join(', ')];
+ }));
+ const rows=cross.filter(r=>r.feature===el('feature').value && (r.writer===r.other)===(el('mode').value==='same'));
+ rows.sort((a,b)=>a.writer.localeCompare(b.writer)||a.other.localeCompare(b.other)||a.arm.localeCompare(b.arm));
+ grid('cross',['Writer','Condition','Pairs with match','Types','Matches','Remaining','Rate'],
+ rows.map(r=>[r.writer===r.other?r.writer:r.writer+' / '+r.other,r.arm,r.pairs_with_match+' / '+r.pairs,r.distinct,r.shared,r.remaining,number(r.per_1000)]));
+ const byKey=new Map(matched.filter(r=>r.writer===el('author').value&&r.arm===el('arm').value).map(r=>[r.measure,r]));
+ const profile=[];
+ for(const [group,...entries] of sections)for(const [key,label,note] of entries){
+ const r=byKey.get(key);if(!r)continue;
+ const info=document.createElement('details'),title=document.createElement('summary');title.textContent=label;info.append(title,note);
+ profile.push([info,number(r.base_mean),number(r.arm_mean),number(r.mean_delta),r.higher+' / '+r.n,r.n+' / '+r.available])}
+ grid('profile',['Measure',matched[0]?.baseline??'Baseline',el('arm').value,'Change','Higher','Usable'],profile);
+}
+for(const [id,key] of [['author','writer'],['arm','arm']])for(const name of [...new Set(matched.map(r=>r[key]))].sort())el(id).add(new Option(name,name));
+document.querySelectorAll('select').forEach(s=>s.onchange=paint);
+el('feature').onchange=()=>{expressions();paint()};expressions();paint();
+</script></html>

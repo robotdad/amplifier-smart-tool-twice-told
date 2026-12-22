@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twice Told | Run results</title>
+<style>
+:root{--ink:#192d32;--soft:#526565;--line:#d9ddd6;--jade:#006d61;--warm:#a44329;--paper:#f8f7f1}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.55 system-ui,sans-serif}
+header{background:#17383a;color:#fff;padding:32px 6vw 38px}header section,main,nav>div{max-width:1160px;margin:auto}
+main{padding:0 20px 80px}nav{background:white;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+nav>div{display:flex;gap:24px;overflow:auto;padding:14px 20px}a{color:var(--jade);text-underline-offset:4px}nav a{text-decoration:none;font-weight:650;white-space:nowrap;font-size:14px}
+h1,h2,h3{font-family:Georgia,serif;font-weight:400;line-height:1.12;margin:14px 0}
+h1{font-size:clamp(38px,5vw,62px)}h2{font-size:clamp(28px,3vw,40px)}h3{font-size:24px}
+section[id]{scroll-margin-top:72px;padding:34px 0 20px;border-bottom:1px solid var(--line)}
+p{max-width:84ch;margin:9px 0 14px}header p{font-size:18px;color:#dbece7}
+small,.eyebrow{color:var(--jade);font-weight:700;font-size:12px;letter-spacing:.105em;text-transform:uppercase}header small{color:#b8dacf}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px}
+article,details,aside{background:white;border:1px solid var(--line);padding:16px 19px;border-radius:6px;margin:10px 0;min-width:0;overflow-wrap:anywhere}
+aside{background:#edf3ea;border-left:4px solid var(--jade)}.note{font-size:14px;color:var(--soft)}.gap{margin-top:26px}
+summary{cursor:pointer;color:#18574f;font-weight:630}
+button,select{font:inherit;background:white;color:var(--jade);border:1px solid #96b6ac;border-radius:5px;max-width:100%;padding:8px 12px;cursor:pointer}
+button:hover{background:#e5f1e9}.bar{height:12px;display:flex;border-radius:4px;overflow:hidden;margin:16px 0 10px;background:#ddd}
+.controls{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:16px 0}
+.frame{overflow:auto;margin:12px 0}table{border-collapse:collapse;background:white;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{border-bottom:1px solid var(--line);text-align:right;padding:10px 12px;white-space:nowrap}th{background:#e5ede8;color:#264743}
+td:first-child,th:first-child{text-align:left;white-space:normal;min-width:142px}tr:hover{background:#f2f5ef}
+.big{font:32px/1.15 Georgia;color:var(--jade);margin:12px 0}.mark{color:var(--warm)}
+blockquote{margin:9px 0 14px;border-left:3px solid #9bb6ac;padding:3px 12px;font:17px/1.55 Georgia;color:#2e413e}
+.prose{font:18px/1.65 Georgia;white-space:pre-wrap}label{color:var(--soft);font-size:14px}label select{display:block;margin-top:3px}
+details details{background:#fafaf7;padding:11px 13px}.scale{color:#546567;font-size:14px}ul{padding-left:20px}
+@media(max-width:650px){main{padding:0 12px 60px}article,details{padding:13px}header{padding:24px 16px}.grid{display:block}}
+header{padding:22px 6vw 18px}header h1{font-size:clamp(32px,4.1vw,52px);margin:6px 0}header p{margin:4px 0;font-size:16px}#judges{padding-top:18px}#scores th,#scores td{padding:8px 10px}#scores td:nth-child(4){font-weight:750}td.up{color:#12634f;background:#e0f2eb}td.down{color:#91441f;background:#fbeddf}
+.identity{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;background:white;padding:12px 16px;border:1px solid var(--line);border-radius:6px}
+.controls label{max-width:100%}pre{overflow-wrap:anywhere}#highlights{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+@media(max-width:670px){#scores td,#scores th{font-size:13px;padding:6px 5px}#scores td:first-child,#scores th:first-child{min-width:88px}#highlights{gap:6px}#highlights article{margin:2px 0}.big{font-size:23px}nav>div{padding:10px 12px;gap:14px}}
+@media(max-width:520px){#scores table{table-layout:fixed}#scores th,#scores td{font-size:12px;padding:6px 1px;min-width:0;white-space:normal}#scores th:first-child,#scores td:first-child{min-width:0;width:28%}#scores th:nth-child(2),#scores td:nth-child(2){width:14%}#scores th:nth-child(4),#scores td:nth-child(4){width:14%}#scores th{overflow-wrap:anywhere}header h1{font-size:26px}#judges h2{font-size:24px}}
+#mechanical-summary{scroll-margin-top:74px;margin-top:32px}
+.measure-grid details{border:0;padding:0;margin:0;background:transparent}
+.measure-grid summary{font-weight:500}
+.measure-grid details p{font-size:14px;line-height:1.4;max-width:38ch}
+.measure-grid th,.measure-grid td{padding:7px 9px;vertical-align:bottom}
+.measure-grid td:nth-child(4){background:#eaf3f0;font-weight:700}
+.measure-grid td:first-child{min-width:185px}
+.measure-grid td small{display:block;font-size:11px;margin:9px 0 4px}
+.measure-grid .frame{overflow:visible}
+.measure-grid th{position:sticky;top:49px;z-index:1}
+#singleview th{white-space:normal;min-width:110px}
+@media(max-width:900px){.measure-grid th,.measure-grid td{padding:6px 4px;font-size:13px;white-space:normal}.measure-grid td:first-child{min-width:120px}}
+@media(max-width:680px){.measure-grid .frame{overflow:auto}.measure-grid th{position:static}.measure-grid th,.measure-grid td{font-size:12px}.measure-grid td:first-child{min-width:110px}.measure-grid td small{font-size:10px}}
+#singleview>details{scroll-margin-top:74px}
+#singleview>details:nth-of-type(-n+2){border-left:4px solid var(--jade);background:#f4faf7}
+#singleview>details[open]>summary{margin-bottom:12px}
+#singleview .controls button{font-size:14px;padding:6px 10px}
+#singleview .measure-grid th:last-child{width:24%}
+#method{padding:14px 0 9px}#method details{margin:9px 0 0;padding:8px 12px;font-size:14px}#method p{max-width:95ch}
+#runintro>div{display:grid;grid-template-columns:174px 1fr;gap:8px;line-height:1.45;font-size:15px;padding:3px 0}#runintro strong{color:var(--jade)}
+@media(max-width:650px){#runintro>div{display:block;font-size:14px}#runintro strong{margin-right:8px}}
+</style>
+<header><section><small>Private evaluation &nbsp; / &nbsp; <span id="runname"></span></small>
+<h1>Twice Told vs Generic</h1><p id="headline"></p></section></header>
+<nav><div><a href="#method">About this run</a><a href="#judges">Run results</a><a href="#profile">Writing profile</a><a href="#mechanical-summary">Mechanical measures</a><a href="#trace">What to investigate</a><a href="#work">Matches</a><a href="#story">Individual work</a><a href="#workflow">Workflow</a></div></nav>
+<main>
+<section id="method">
+<div id="runintro"></div><div id="modelbrief"></div>
+<details><summary>Scope and method · How to interpret this run</summary>
+<div id="methods"></div>
+<p>Each rubric runs twice per judge in fresh sessions. Repeats measure stability. The judges receive no writer identity, workflow, earlier scores or annotations. Only commission fit receives the pitch among the three scoring roles. Publication interest measures immediate response. The separate premise audit checks declared facts.</p>
+<p>The same pitches can recur across writers. Judge and writer model families may overlap. References verify locations only. The interpretations and suggested causes still need scrutiny.</p>
+<p class="note">Private report with full manuscripts. <a href="#workflow">Inspect the scoring workflow and rubrics</a>.</p>
+</details></section>
+<section id="judges"><small>01 &nbsp; / &nbsp; Run results</small><h2>Judgments across stories</h2>
+<div id="scores"></div><p class="note" id="scorebase"></p><div id="highlights" class="grid"></div><div id="spread"></div>
+<p class="note">Each judge scored one story in isolation on a five-point scale. Rows average over matched assignments. Each match uses the same writer and exact pitch. Direction counts use mean scores, so a small change can count even when individual scores overlap. No length penalty or composite score.</p>
+<details><summary>Judge reliability, separate estimates and scoring anchors</summary><div id="stability"></div><div id="anchors"></div></details></section>
+<section id="profile"><small>02 &nbsp; / &nbsp; Descriptive evidence</small><h2>What changed on the page?</h2>
+<div class="controls"><label>Sample<select id="sample"><option value="all">All matched pairs</option><option value="panel">Revised judge sample</option></select></label>
+<label>Writer<select id="writer"></select></label><label>Premise<select id="premise"></select></label></div>
+<p id="coverage"></p><div class="grid" id="signals"></div>
+<div id="annotation-title"></div><p id="extractors"></p><div id="semantic"></div>
+<p class="note">A new event introduces a separate occurrence. A detail elaborates the execution of a pitch event. A plain realization retells it. The three shares use resolved event units and add to 100%. A scene can span multiple units. Plus and minus signs show direction only.</p>
+<details><summary>How consistently were the labels applied?</summary><div id="reliability"></div><p>Agreement here uses the full archive. Kappa adjusts for matching by marginal label frequency. Agreement is different from accuracy. The detail check is restricted to units both linked to the pitch.</p></details>
+<div id="mechanical-summary"><div id="mechanical-title"></div>
+<p id="mechanical-count"></p>
+<p class="note">Change is Twice Told minus Generic. For percentages it is in percentage points. Higher, tied and lower count individual matches using unrounded values. Only matches with both measurements contribute. Select a measure for its definition.</p>
+<div id="mechanical" class="measure-grid"></div></div>
+</section>
+<section id="trace"><small>03 &nbsp; / &nbsp; Diagnostic leads</small><h2>What merits a closer look?</h2>
+<p>A lead appears when each judge gives both Twice Told readings a lower score than either Generic reading on the same criterion. Repetition across distinct premises is stronger evidence. Open a match, then choose a story to see the cited passages and stage records. These are hypotheses for a later experiment.</p>
+<div id="leads"></div><h3>Optional spot checks</h3><div id="queue" class="controls"></div>
+<p class="note">These examples come from the revised judge sample. Reading them is optional. No decision waits for a person.</p></section>
+<section id="work"><small>04 &nbsp; / &nbsp; Text and evidence</small><h2>Inspect a matched pair</h2>
+<div class="controls"><label>Pitch and writer<select id="pair"></select></label></div><div id="pairview"></div></section>
+<section id="story"><small>05 &nbsp; / &nbsp; Individual work</small><h2>Story measurements, scores and evidence</h2>
+<p id="panel"></p><div class="controls"><label>Title, writer and workflow<select id="single"></select></label></div><div id="singleview"></div></section>
+<section id="workflow"><small>06 &nbsp; / &nbsp; Audit trail</small><h2>One story per reading</h2>
+<div class="grid">
+<article><small>01 &nbsp; / &nbsp; Local</small><h3>Measure the text</h3><p>Verify the finished manuscript. Compute 32 measures and fix the numbered text spans. No model sees the measurements.</p></article>
+<article><small>02 &nbsp; / &nbsp; Evidence</small><h3>Locate events and modes</h3><p>Each annotator receives one story and its own pitch. A separate premise check receives one story and declared facts. No ratings travel between them.</p></article>
+<article><small>03 &nbsp; / &nbsp; Scores</small><h3>One rubric per call</h3><p>Each judge scores one work twice per role in fresh sessions. No other story, previous answer, model name, condition or process history is included.</p></article>
+<article><small>04 &nbsp; / &nbsp; Local</small><h3>Compare saved results</h3><p>Only after all required records pass validation does code join Generic with Twice Told. Writer, exact pitch, premise and replicate must match. No model compares manuscripts.</p></article>
+</div>
+<details><summary>Inspect the request boundaries and actual scoring instructions</summary><div id="instructions"></div></details></section>
+
+</main>
+<script type="application/json" id="source">__DATA__</script>
+<script>
+const $=id=>document.getElementById(id),d=JSON.parse($('source').textContent),S=d.stories,pairs=d.pairs,panel=pairs.filter(x=>x.selected),D=d.summary;
+const add=(p,tag,text,cls)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;p.append(el);return el};
+function details(p,title){const q=add(p,'details');add(q,'summary',title);return q}
+function grid(p,cols,rows){
+ const t=add(add(p,'div',null,'frame'),'table'),h=t.createTHead().insertRow(),b=t.createTBody();
+ for(const col of cols)add(h,'th',col);
+ for(const row of rows){const tr=b.insertRow();for(const c of row){const td=tr.insertCell();if(typeof c==='function')c(td);else td.textContent=c??'--'}}
+}
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const fmt=(v,n=1)=>v==null?'--':v.toFixed(n),signed=(v,n=1)=>v==null?'--':(v>0?'+':'')+fmt(v,n);
+const options=(id,list,change)=>{for(const [v,n]of list)$(id).add(new Option(n,v));$(id).onchange=change}
+const roleNames={craft:'Craft',fit:'Commission fit',reader:'Publication interest'},names={voice:'Voice and precision',choice:'Character credibility',payoff:'Structure and payoff',specificity:'Specificity',use:'Use of pitch',promise:'Promised experience',advocacy:'Publication interest'};
+const writerName=v=>v.replace(/-/g,' ').replace(/\b[a-z]/g,c=>c.toUpperCase()).replace(/^Gpt /,'GPT-');
+const pitchName=s=>s.pitch.split('\n')[0].trim().slice(0,72);
+const variants=new Map();
+for(const s of Object.values(S)){const title=pitchName(s);if(!variants.has(title))variants.set(title,new Set());variants.get(title).add(s.pitch_hash)}
+const variant=s=>variants.get(pitchName(s)).size>1?' / Pitch '+([...variants.get(pitchName(s))].sort().indexOf(s.pitch_hash)+1):'';
+const replicate=s=>s.replicate&&s.replicate!=='1'?' / Replicate '+s.replicate:'';
+const label=id=>pitchName(S[id])+variant(S[id])+' / '+writerName(S[id].writer)+replicate(S[id]);
+const storyLabel=id=>S[id].title+variant(S[id])+' / '+writerName(S[id].writer)+' / '+S[id].arm+replicate(S[id]);
+const entry=(p,id)=>{const btn=add(p,'button',label(id));btn.onclick=()=>{$('pair').value=id;inspect();$('work').scrollIntoView()}};
+const opts=Object.keys(roleNames),models=d.judges.map(v=>v.split('/').pop());
+const run=d.run,notes=run.notes;
+$('runname').textContent=[notes.name||'Writing evaluation',notes.date].filter(Boolean).join(' / ');
+$('headline').textContent=run.scored+' stories scored in '+panel.length+' matches. '+run.works+' stories measured across '+run.writers+' writers and '+run.pitches+' pitches.';
+function contextLine(label,value){
+ const row=add($('runintro'),'div');
+ add(row,'strong',label);add(row,'span',value)
+}
+if(notes.intent)contextLine('Run purpose',notes.intent);
+contextLine(notes.changes?'What’s new':'Evaluation',notes.changes||'Two judges read each selected story independently, one rubric at a time.');
+if(!d.interpretation)contextLine('How to read change','Twice Told minus Generic for the same writer and pitch, within this run.');
+if(notes.inputs)add($('methods'),'p',notes.inputs);
+if(notes.limits)add($('methods'),'p',notes.limits);
+add($('methods'),'p',run.works+' finished works form '+pairs.length+' matches across '+run.premises+' premises. '+run.scored+' works received '+run.readings+' rubric readings and '+run.audits+' premise audits. Only scored matches contribute to the judgment table.');
+add($('methods'),'p','Judges: '+models.map(writerName).join(' and ')+'. Narrative annotators: '+d.annotators.map(m=>writerName(m.split('/').pop())).join(' and ')+'.');
+$('panel').textContent='The revised sample covers '+new Set(panel.map(g=>S[g.base].writer)).size+' writers and '+new Set(panel.map(g=>S[g.base].pitch_hash)).size+' pitches. '+models.join(' and ')+' each scored every selected story twice per role in separate sessions.';
+grid($('instructions'),['Task','Included with one title and numbered text','Reads per judge'],[['Premise audit','Declared facts only',1],['Craft','Four craft criteria',2],['Commission fit','Two fit criteria, brief, pitch and any requested genre or style',2],['Publication interest','One advocacy criterion',2]]);
+for(const [i,s]of d.protocol.entries()){add($('instructions'),'strong',['Common','Premise audit','Each rubric'][i]);add($('instructions'),'p',s)}
+for(const [role,rows]of Object.entries(d.rubrics)){const q=details($('instructions'),roleNames[role]);for(const [k,v]of Object.entries(rows)){add(q,'strong',names[k]);add(q,'p',v)}}
+const scored=Object.values(S).flatMap(s=>s.scores),allValues=scored.flatMap(q=>Object.keys(d.rubrics[q.role]).map(k=>q.score[k].score));
+const topCount=allValues.filter(v=>v>=4).length;
+const tiedInterest=D.criteria.advocacy.pairs.filter(x=>x.delta===0).length;
+if(!d.interpretation)contextLine('What stands out',topCount+' of '+allValues.length+' scores were 4 or 5. Publication interest tied in '+tiedInterest+' of '+panel.length+' matches.');
+const repeatTotal=Object.values(D.criteria).reduce((n,r)=>n+r.n,0),repeatHits=Object.values(D.criteria).reduce((n,r)=>n+r.exact,0);
+add($('spread'),'aside','Same-judge repeats matched '+repeatHits+' of '+repeatTotal+' times. A judge that always gives the same score can repeat perfectly while distinguishing no stories.');
+const hist=details($('spread'),'Score distribution by judge and criterion');
+grid(hist,['Criterion','Judge','1','2','3','4','5','Total'],Object.entries(D.criteria).flatMap(([k,r])=>models.map((m,j)=>{
+ const values=scored.filter(q=>q.judge===j&&q.role===r.role).map(q=>q.score[k].score);
+ return [names[k],m,...[1,2,3,4,5].map(v=>values.filter(x=>x===v).length),values.length]
+})));
+add(hist,'p','Counts include both repeats. Each criterion describes the same stories, so these counts do not represent independent samples.','note');
+const deltaCell=v=>td=>{td.textContent=signed(v,2);td.className=v>0?'up':v<0?'down':''};
+grid($('scores'),['Criterion',d.base,d.other,'Change','Higher','Tied','Lower'],Object.entries(D.criteria).map(([k,r])=>[names[k],fmt(r.baseline,2),fmt(r.candidate,2),deltaCell(r.delta),r.pairs.filter(g=>g.delta>0).length,r.pairs.filter(g=>g.delta===0).length,r.pairs.filter(g=>g.delta<0).length]));
+$('scorebase').textContent='Change is Twice Told minus Generic on a 1–5 scale. Higher, tied and lower count the '+panel.length+' matches with scores.';
+const highlight=(title,value,note)=>{const box=add($('highlights'),'article');add(box,'small',title);add(box,'div',value,'big');add(box,'span',note,'note')};
+const biggest=Object.entries(D.criteria).sort((a,b)=>Math.abs(b[1].delta)-Math.abs(a[1].delta))[0];
+highlight('Largest mean difference',signed(biggest[1].delta,2)+' points',names[biggest[0]]+' across '+panel.length+' matches');
+for(const [key,n]of [['para','Words per paragraph'],['sent','Words per sentence']]){
+ const c=compare(pairs,s=>s.measures[key]);
+ highlight(n,fmt(c[0])+' to '+fmt(c[1]),'Generic to Twice Told across '+c[4]+' matches')
+}
+grid($('stability'),['Criterion','Identical repeats','Mean absolute drift'],Object.entries(D.criteria).map(([k,r])=>[names[k],r.exact+' / '+r.n,fmt(r.mean_drift,2)]));
+add($('stability'),'p','Repeats compare the same judge and story. Drift measures the absolute point change between readings.');
+grid($('stability'),['Criterion',...models.map(x=>x+' change'),'Higher','Lower','Other'],Object.entries(D.criteria).map(([k,r])=>{const a=r.pairs.filter(x=>x.higher).length,b=r.pairs.filter(x=>x.lower).length;return[names[k],...r.per_judge.map(x=>signed(x,2)),a,b,panel.length-a-b]}));
+add($('stability'),'p','Higher and lower require both repeats for each judge to fall strictly on the same side of both repeats for the other workflow, with the judges agreeing on direction. Other includes ties and disagreements.');
+for(const rubric of Object.values(d.rubrics))for(const [k,text] of Object.entries(rubric))add(details($('anchors'),names[k]),'p',text);
+const sem={E:'Foreground action or speech',B:'Background',I:'Interior experience',added:'Independent new events',detail:'Added execution details',plain:'Plain realizations',elaboration:'Detail among pitch links',switch:'Mode changes',EI:'Action followed by interior',unquoted_weighted_E:'Foreground outside quotes, weighted',unquoted_weighted_added:'New events outside quotes, weighted',unquoted_weighted_detail:'Details outside quotes, weighted'};
+function measurementHeading(parent,mode){
+ const narrative=mode==='narrative';
+ add(parent,'small',narrative?'LLM annotations':'Text rules and grammatical parsing · no LLM');
+ add(parent,'h3',narrative?'Narrative modes and invention':'Mechanical measurements')
+}
+measurementHeading($('annotation-title'),'narrative');
+measurementHeading($('mechanical-title'),'mechanical');
+$('extractors').textContent='Entries show percentages and change in percentage points. A is '+d.annotators[0]+'. B is '+d.annotators[1]+'. Weighted checks give longer units more influence.';
+const agreementNames={mode:'Narrative mode',event:'Event presence',joint:'Source including no event',source:'Three-way source on shared events',independent:'Independent vs pitch-linked',detail:'Detail vs plain',new_vs_detail:'New vs detail when both see invention',anchor:'Exact pitch reference'};
+grid($('reliability'),['Label','Matched','Eligible','Agreement','Kappa'],Object.entries(d.agreement).map(([k,v])=>[agreementNames[k],v.matches,v.n,fmt(v.percent)+'%',fmt(v.kappa,2)]));
+function compare(list,f){
+ const obs=list.map(g=>[f(S[g.base]),f(S[g.other])]).filter(row=>row.every(x=>x!=null));
+ return [mean(obs.map(x=>x[0])),mean(obs.map(x=>x[1])),mean(obs.map(x=>x[1]-x[0])),obs.filter(x=>x[1]>x[0]).length,obs.length,obs.filter(x=>x[1]===x[0]).length]
+}
+function citedFact(id,v){
+ if(id==='coverage')return v.scored+' of '+v.works+' stories scored. '+v.writers+' writers, '+v.pitches+' pitches, '+v.premises+' premises.';
+ if(id==='rating_scale')return v.total+' ratings including repeats. '+[1,2,3,4,5].map(k=>(v.histogram[k]||0)+' at '+k).join(', ')+'.';
+ if(id==='fact_audits')return 'Premise checks. '+Object.entries(v).map(([key,n])=>n+' '+key).join(', ')+'.';
+ const [type,key,j]=id.split('.');
+ if(type==='agreement')return agreementNames[key]+' agreement. '+v.matches+' of '+v.n+' ('+fmt(v.percent)+'%). Kappa '+fmt(v.kappa,2)+'.';
+ const title=type==='annotation'?v.percent+' (%) / annotator '+j:type==='score'?names[key]:v.measure;
+ if(!v.matches)return title+'. No usable matches.';
+ const stats=title+'. Generic '+fmt(v.generic,2)+', Twice Told '+fmt(v.twice_told,2)+'. Across '+v.matches+' matches, '+v.higher+' higher, '+v.tied+' tied, '+v.lower+' lower.';
+ return type==='score'?stats+' Identical repeats '+v.identical_repeats+' of '+v.repeat_checks+'.':stats
+}
+if(d.interpretation){
+ const {model,answer,evidence,version}=d.interpretation;
+ contextLine('Model finding',answer.observation.text);
+ contextLine('Model caution',answer.caution.text);
+ const q=details($('modelbrief'),'Suggested follow-up and supporting numbers');
+ add(q,'p',answer.question.text,'followup');
+ add(q,'p','Written by '+writerName(model.split('/').pop())+' from aggregate results only. The run purpose and changes come from the running agent. Commentary has no scoring weight. Protocol '+version+'.','note');
+ for(const [k,title] of [['observation','Finding'],['caution','Caution'],['question','Follow-up']]){
+  add(q,'strong',title);
+  const list=add(q,'ul');
+  for(const id of answer[k].evidence)add(list,'li',citedFact(id,evidence[id]))
+ }
+}
+function profile(){
+ const list=($('sample').value==='panel'?panel:pairs).filter(g=>['writer','premise'].every(k=>!$(k).value||S[g.base][k]===$(k).value));
+ $('coverage').textContent=list.length+' matched pairs in this view. The judge comparison above stays fixed.';
+ for(const id of ['signals','semantic','mechanical'])$(id).replaceChildren();
+ $('mechanical-count').textContent=list.length?d.definitions.reduce((n,group)=>n+group.length-1,0)+' measures across '+list.length+' matches in the current writing profile.':'No matches for these filters. Change the sample, writer or premise above.';
+ if(!list.length)return;
+ for(const [k,title] of [['para','Words per paragraph'],['sent','Words per sentence'],['quote','Quoted words (%)']]){
+ const c=compare(list,r=>r.measures[k]),box=add($('signals'),'article');add(box,'small',title);add(box,'div',fmt(c[0])+' to '+fmt(c[1]),'big');add(box,'span',d.base+' to '+d.other+'  /  '+signed(c[2]),'note')}
+ measurementTables($('semantic'),$('mechanical'),list,true)
+}
+function measureTitle(section,i,n,tip){
+ return td=>{if(i===0)add(td,'small',section);add(details(td,n),'p',tip)}
+}
+function measurementTables(narrative,mechanical,list,aggregate){
+ function read(f){
+  if(aggregate)return compare(list,f);
+  const [g]=list,a=f(S[g.base]),b=f(S[g.other]);
+  return [a,b,a==null||b==null?null:b-a]
+ }
+ grid(narrative,['Measure',...['A','B'].flatMap(x=>[x+' '+d.base,x+' '+d.other,'Change',...(aggregate?['Higher']:[])])],
+  Object.entries(sem).map(([k,n])=>[n,...[0,1].flatMap(j=>{
+   const [a,b,delta,higher,usable]=read(s=>s.annotations[j][k]);
+   return [fmt(a),fmt(b),signed(delta),...(aggregate?[higher+' / '+usable]:[])]
+  })]));
+ const measurements=d.definitions.flatMap(([section,...entries])=>entries.map(([k,n,tip],i)=>{
+  const [base,other,delta,higher,usable,tied]=read(s=>s.measures[k]);
+  const title=measureTitle(section,i,n,tip);
+  const change=td=>{td.textContent=delta!=null&&delta!==0&&Math.abs(delta)<0.005?(delta>0?'+':'−')+'<0.005':signed(delta,2)};
+  return [title,fmt(base,2),fmt(other,2),change,...(aggregate?[higher,tied,usable-higher-tied,usable]:[])]
+ }));
+ grid(mechanical,['Measure',d.base,d.other,'Change',...(aggregate?['Higher','Tied','Lower','Usable']:[])],measurements);
+}
+const hypothesis={
+voice:'Compare the narrator selected at writing with the final voice. Test the initial voice guidance if the same lapse appears before editing.',
+choice:'Trace the character’s information, opportunity and motive. Check whether editorial feedback raised that specific gap before changing the credibility check.',
+payoff:'Locate the setup and payoff in the pitch and story. If the pitch contains the setup, inspect the expansion and editorial handoff before revising pitch guidance.',
+specificity:'Trace a specific choice from the selected pitch into the final work. Test pitch variation only if the pattern begins there.',
+use:'Check whether the director selected a workable pitch and whether the writer preserved its important consequences. Change one stage at a time.',
+promise:'Compare the requested experience with what both readers describe. Check whether the promise changed at selection or execution.',
+advocacy:'Look for a shared objection across reader responses. A score alone cannot identify a stage to change.'};
+const leads=Object.entries(D.criteria).map(([k,r])=>[k,r.pairs.filter(p=>p.lower)]).filter(x=>x[1].length).sort((a,b)=>b[1].length-a[1].length);
+if(!leads.length)add($('leads'),'aside','No repeated lower score met this strict screen. No automatic change is recommended.');
+for(const [k,rows] of leads){
+ const z=add($('leads'),'article');add(z,'small',rows.length+' pairs / '+new Set(rows.map(x=>S[x.base].premise)).size+' premises');
+ add(z,'h3',names[k]);add(z,'p',hypothesis[k]);for(const r of rows)entry(z,r.base)
+}
+for(const [title,id] of Object.entries(D.queue)){const q=add($('queue'),'div');add(q,'div',title,'note');entry(q,id)}
+function extract(r,k){const [lo,hi]=r.units[k-1];return Array.from(r.body).slice(lo,hi).join("").trim()}
+function anchor(p,r,row){
+ add(p,'p',row.why);
+ if(row.unit>0)add(p,'blockquote','#'+row.unit+' '+extract(r,row.unit));
+}
+function showStory(id){
+ const s=S[id],p=$('singleview');p.replaceChildren();
+ add(p,'h3',s.title);
+ const meta=add(p,'div',null,'identity');
+ for(const [key,val]of [['Workflow',s.arm==='Generic'?'Generic (without Twice Told)':s.arm],['Writer model',writerName(s.writer)],['Premise group',s.premise],['Archive ID',id]]){
+ const field=add(meta,'div');add(field,'small',key);add(field,'div',val)}
+ add(p,'p','Selected pitch: '+pitchName(s)+variant(s)+replicate(s),'note');
+ const match=pairs.find(g=>g.base===id||g.other===id);
+ const sibling=match.base===id?match.other:match.base;
+ const narrative=details(p,'Narrative modes and invention');
+ const mechanical=details(p,'Mechanical measurements');
+ const shortcuts=add(p,'div',null,'controls');
+ const jump=add(p,'button','View '+S[sibling].arm+' version by the same writer');
+ jump.onclick=()=>{$('single').value=sibling;showStory(sibling);$('story').scrollIntoView()};
+ if(!s.scores.length)add(p,'aside','No revised ratings were requested for this story. Both measurement panels above cover it.');
+ if(s.scores.length){
+  const requests=details(p,'Inspect the four verified requests for this story');
+  add(requests,'p','Reconstructed from the saved inputs and checked against the task hashes. Each block is the full message supplied to Amplifier Agent in its own session. The same text was used for each judge and repeat.','note');
+  for(const [role,msg]of Object.entries(s.requests)){
+    const q=details(requests,roleNames[role]||'Premise audit');
+    add(q,'pre',msg).style.whiteSpace='pre-wrap'
+  }
+  const rows=[];
+  for(const [role,rubric]of Object.entries(d.rubrics))for(const k of Object.keys(rubric)){
+   const values=[0,1].flatMap(j=>s.scores.filter(x=>x.role===role&&x.judge===j).sort((a,b)=>a.repeat-b.repeat).map(x=>x.score[k].score));
+   rows.push([names[k],...values,fmt(mean(values),2)])
+  }
+  grid(p,['Criterion',...models.flatMap(x=>[1,2].map(i=>'Judge '+writerName(x)+' / repeat '+i)),'Mean'],rows);
+  for(const role of opts){
+   const q=details(p,roleNames[role]+' / citations and reservations');
+   for(const reading of s.scores.filter(x=>x.role===role)){
+    const slot=details(q,models[reading.judge]+' / reading '+(reading.repeat+1)),v=reading.score;
+    for(const k of Object.keys(d.rubrics[role])){const score=v[k];add(slot,'h3',names[k]+'   '+score.score+'/5');anchor(slot,s,score)}
+    add(slot,'strong','Reservation');add(slot,'p',v.reservation)
+   }
+  }
+  const fact=details(p,'Premise evidence / separate from scores');
+  for(const [i,text] of s.checks.entries()){
+   add(fact,'strong',text);const cols=add(fact,'div',null,'grid');
+   for(const [j,checks] of s.checksRun.entries()){const c=add(cols,'article');add(c,'small',models[j]+' / '+checks[i].status);anchor(c,s,checks[i])}
+  }
+ }
+ const brief=details(p,'Assignment and delivery record');
+ add(brief,'p',d.brief);add(brief,'p','Genre: '+(d.genre||'open')+'. Style: '+(d.style||'open')+'.');
+ add(brief,'p',s.pitch,'prose');
+ add(brief,'p',s.words+' body words in the archived delivery record. '+(s.words<d.limits[0]||s.words>d.limits[1]?'Outside the requested range. ':'')+'No length penalty.','note');
+ add(narrative,'small','LLM annotations');
+ add(narrative,'p','Percentages for this story from each annotator. Weighted measures give longer units more influence. A dash means the value is unavailable.','note');
+ grid(narrative,['Measure',...d.annotators.map((v,j)=>'Annotator '+['A','B'][j]+' / '+writerName(v.split('/').pop()))],Object.entries(sem).map(([k,n])=>[n,...s.annotations.map(x=>x[k]==null?'--':fmt(x[k])+'%')]));
+ add(mechanical,'small','Text rules and grammatical parsing · no LLM');
+ add(mechanical,'p','Values for this story only. Select a measure for its definition. A dash means the value is unavailable.','note');
+ grid(add(mechanical,'div',null,'measure-grid'),['Measure','Value'],d.definitions.flatMap(([group,...entries])=>entries.map(([k,n,tip],i)=>[measureTitle(group,i,n,tip),fmt(s.measures[k],2)])));
+ const stage=details(p,'Saved editorial and author decisions');
+ add(stage,'p',(s.steps||[]).join(' / '),'note');
+ for(const [title,val] of [['Editorial priorities',s.editor],['Author decisions at revision',s.decisions]]){
+ add(stage,'strong',title);const list=Array.isArray(val)?val:(val?[val]:[]);if(!list.length)add(stage,'p','No recorded items available.');
+ for(const v of list)add(stage,'p',typeof v==='string'?v:JSON.stringify(v))}
+ const read=details(p,'Full story');add(read,'p',s.body,'prose');
+ const units=details(p,'Unit labels and pitch references');
+ for(const [title,section] of [['Full story',read],['Unit labels',units]]){
+  const link=add(shortcuts,'button',title);
+  link.onclick=()=>{section.open=true;section.scrollIntoView()}
+ }
+ add(units,'p','A ('+d.annotators[0]+') then B ('+d.annotators[1]+'). E foreground, I interior, B background. A new event, D detail, P plain realization, N no event, U unclear. Numbers refer to the pitch.','note');
+ for(const [i,x]of s.labels[0].entries()){
+ const y=s.labels[1][i];add(units,'strong','#'+(i+1)+'   '+x.join(' ')+' / '+y.join(' '),x.join()===y.join()?'':'mark');add(units,'p',extract(s,i+1));
+ for(const n of new Set([x[1],y[1]].filter(v=>v.length>1).map(v=>Number(v.slice(1))))){const [lo,hi]=s.anchors[n-1];add(units,'blockquote','Pitch '+n+' / '+Array.from(s.pitch).slice(lo,hi).join(""))}}
+}
+function inspect(){
+ const g=pairs.find(x=>x.base===$('pair').value),ids=[g.base,g.other],p=$('pairview');p.replaceChildren();
+ const tabs=add(p,'div',null,'controls');
+ for(const id of ids){
+  const btn=add(tabs,'button',S[id].arm+' / '+S[id].title);btn.onclick=()=>{$('single').value=id;showStory(id);$('story').scrollIntoView()}
+ }
+ if(g.selected){
+ grid(p,['Criterion',d.base,d.other,'Change',...models.map(m=>m+' change'),'Pattern'],Object.entries(D.criteria).map(([k,r])=>{
+ const scores=r.pairs.find(v=>v.base===g.base);return[names[k],fmt(scores.base_mean,2),fmt(scores.other_mean,2),signed(scores.delta,2),...scores.per_judge.map(x=>signed(x,2)),scores.higher?'Higher':scores.lower?'Lower':scores.disagree?'Opposite':'Unresolved']}))
+ }else add(p,'p','Only measurements and annotations were requested for this match.','note');
+ const m=details(p,'All measurement differences for this match');
+ measurementHeading(m,'narrative');
+ add(m,'p',$('extractors').textContent,'note');
+ const narrative=add(m,'div');
+ measurementHeading(m,'mechanical');
+ add(m,'p','Change is Twice Told minus Generic. For percentages it is in percentage points. Select a measure for its definition. Dashes indicate unavailable values.','note');
+ measurementTables(narrative,add(m,'div',null,'measure-grid'),[g],false);
+}
+
+for(const id of ['writer','premise'])options(id,[['','All'],...[...new Set(Object.values(S).map(s=>s[id]))].sort().map(k=>[k,id==='writer'?writerName(k):k])],profile);
+$('sample').onchange=profile;
+options('pair',[...pairs].sort((a,b)=>Number(b.selected)-Number(a.selected)||label(a.base).localeCompare(label(b.base))).map(g=>[g.base,(g.selected?'Revised / ':'Archive / ')+label(g.base)]),inspect);
+add($('methods'),'p','The premise checks returned '+Object.entries(D.audit).map(([k,n])=>n+' '+k).join(', ')+'. These count judgments of individual facts. A missing inference is not automatically a contradiction. Word counts are recorded with the assignment and never affect scoring.');
+add($('methods'),'p','The mechanical profile uses rule-based tokenization and a fixed English parser. Counts can differ from the original assignment records. Longer works can affect recurrence counts. Evidence annotations use the whole story with its pitch. Separate judges give independent, immediate responses.');
+options("single",Object.keys(S).sort((a,b)=>S[b].scores.length-S[a].scores.length||storyLabel(a).localeCompare(storyLabel(b))).map(id=>[id,storyLabel(id)+(S[id].scores.length?" (scored)":" (profile only)")]),()=>showStory($("single").value));
+showStory($('single').value);profile();inspect();
+</script></html>
