@@ -27,6 +27,32 @@ Do not issue scores, rank works, recommend deployment, or equate any style featu
 Use ordinary English. Each field has one concise sentence under 32 words plus one to three exact fact IDs that support it.
 Do not include numbers or statistics in prose. The renderer will supply the actual cited data separately.
 Do not use headings, semicolons, colons or markdown in prose. Return only the required structured result."""
+CALIBRATION_GUIDE = """Write a brief for a rubric calibration experiment. The JSON is aggregate data only.
+The exact same finished stories and judges were used on two scales with different anchors. Each story was scored alone twice per role per judge. This cannot isolate scale from prompt effects. Generic and Twice Told are the two workflows, matched on writer and pitch. There are already two independent narrative annotators, A and B. Do not recommend adding a second annotator.
+Focus on judge behavior under the two protocols using calibration facts. Only shared criteria have paired calibration facts. A tie means identical workflow means. Separated means both repeats of each judge agree strictly in direction without overlap. Drift and judge gaps are percentages of each scale range. All score.* facts are for the new protocol only. A spread of ratings is not accuracy. Do not rank works or recommend deployment.
+Give one observation, one caution and one useful follow-up question. Distinguish stories from repeated ratings. Do not infer significance, causality or a change in writing quality. Use one concise sentence per field, under 32 words, plain English, no numerals, markdown, semicolons or colons. Cite one to three exact fact IDs per field. Code will supply the numbers. Return only the required structured result."""
+
+
+def briefing(evidence: Row) -> tuple[str, str]:
+    if "standalone" in evidence:
+        return "standalone-calibration-1", (
+            "Interpret aggregate measurements of standalone fiction read without commissions. "
+            "Each rubric has the same two judges, two independent readings per role and one story per session. "
+            "Two separate annotators already use identical units, mode definitions and tie instructions. "
+            "Do not suggest standardizing shared instructions. Focus on score concentration, between-judge "
+            "gaps and exact repeats. Distinguish repeat stability from agreement between models. "
+            "Scores are ordinal. Drift is absolute repeat change "
+            "as percent of available range. Different scales also change the anchors. "
+            "Report an observation, a caution and a follow-up question on the calibration. "
+            "Never infer quality, significance, improvement, accuracy, or a better workflow. "
+            "One short plain sentence per field, no numerals, markdown, colons or semicolons. "
+            "Cite one to three supplied fact IDs per field. Return only the structured answer."
+        )
+    if any(k.startswith("calibration.") for k in evidence):
+        return "writing-calibration-1", CALIBRATION_GUIDE
+    return VERSION, GUIDE
+
+
 PARTS = ("observation", "caution", "question")
 SEMANTIC = {
     "E": "Foreground action or speech",
@@ -44,13 +70,7 @@ SEMANTIC = {
 }
 
 
-def saved(path: Path) -> Row:
-    with path.open(encoding="utf8") as f:
-        html = f.read()
-    marker = '<script type="application/json" id="source">'
-    if html.count(marker) != 1:
-        raise ValueError("Use the original private integrated index.html.")
-    return json.loads(html.split(marker, 1)[1].split("</script>", 1)[0])
+saved = report["saved"]
 
 
 def paired(values: list[tuple[float | None, float | None]]) -> Row:
@@ -105,6 +125,12 @@ def facts(data: Row) -> Row:
             "both_judges_all_repeats_lower": sum(p["lower"] for p in r["pairs"]),
         }
     out["rating_scale"] = {"total": total.total(), "histogram": dict(total)}
+    if data.get("maximum_score") == 10:
+        out["rating_scale"]["maximum"] = 10
+    if "calibration" in data:
+        old, new = data["calibration"]["five"], data["calibration"]["ten"]
+        for k in old.keys() & new.keys():
+            out["calibration." + k] = {"five": old[k], "ten": new[k]}
     out["fact_audits"] = data["summary"]["audit"]
     return json.loads(json.dumps(out, allow_nan=False))
 
@@ -154,7 +180,7 @@ async def summarize(
             "model": resolved,
             "reasoning_effort": reasoning_effort,
             "text_only": True,
-            "initial_message": GUIDE + "\n" + json.dumps(evidence, sort_keys=True, allow_nan=False),
+            "initial_message": briefing(evidence)[1] + "\n" + json.dumps(evidence, sort_keys=True, allow_nan=False),
             "output_schema": schema(sorted(evidence)),
             "timeout_seconds": 210,
         }
@@ -193,10 +219,11 @@ async def finish(
         data["run"]["notes"] = load(notes)
     report["validate_notes"](data["run"]["notes"])
     evidence = facts(data)
+    version, guide = briefing(evidence)
     provenance = {
         "source_sha256": sha256(source.read_bytes()).hexdigest(),
-        "version": VERSION,
-        "guide": GUIDE,
+        "version": version,
+        "guide": guide,
         "schema": schema(sorted(evidence)),
         "facts": evidence,
     }
@@ -210,7 +237,7 @@ async def finish(
         validate(response["answer"], evidence)
     ids = {k for part in response["answer"].values() for k in part["evidence"]}
     data["interpretation"] = {
-        "version": VERSION,
+        "version": version,
         "model": response["model"],
         "answer": response["answer"],
         "evidence": {k: evidence[k] for k in sorted(ids)},

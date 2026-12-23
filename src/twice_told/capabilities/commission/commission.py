@@ -214,7 +214,17 @@ class Commission(BaseModel):
             if any(v is not None for v in (self.minimum, self.maximum, self.length)):
                 raise ValueError("Review the supplied manuscript as written. Put brief preferences in direction.")
         elif self.length is not None:
-            if self.mode not in ("write", "draft", "revise", "redraft", "pitch", "repitch", "teaser", "condensed"):
+            if self.mode not in (
+                "write",
+                "draft",
+                "revise",
+                "redraft",
+                "pitch",
+                "repitch",
+                "teaser",
+                "condensed",
+                "develop",
+            ):
                 raise ValueError("Length needs a narrative commission.")
             if self.minimum is not None or self.maximum is not None:
                 raise ValueError("Choose a hard range, a soft target or natural length.")
@@ -228,8 +238,14 @@ class Commission(BaseModel):
             raise ValueError("Supply nonblank text and an ordered word range.")
         if self.mode in ("assess", "critique", "challenge") and self.direction:
             raise ValueError("Independent assessment and criticism take only the manuscript and general profile.")
-        if self.advice and self.mode not in ("diagnose", "redraft", "draft", "scene-test"):
-            raise ValueError("Advisory material requires diagnose, draft, scene-test or redraft.")
+        if self.advice and self.mode not in ("diagnose", "redraft", "draft", "scene-test", "write"):
+            raise ValueError("Advisory material requires diagnose, draft, write, scene-test or redraft.")
+        if (
+            self.mode == "write"
+            and self.advice
+            and any(not isinstance(item.report, Development) for item in self.advice)
+        ):
+            raise ValueError("Use only development handoffs for write. Use draft for other advice.")
         if self.author_choice and self.mode not in ("draft", "redraft"):
             raise ValueError("Only draft and redraft accept a delegated author choice.")
         if self.mode == "cold-read" and self.direction:
@@ -413,8 +429,10 @@ class Desk:
             job = "critic"
         if self.brief.opening:
             parts.append("opening")
-        if role not in {"questions", "samples", "sample-read"} and (self.brief.advice or self.brief.author_choice):
+        if "advice" in material or "author_choice" in material:
             parts.append("authority")
+        if role == "revise" and "draft_author_decisions" in material:
+            parts.append("draft-intent")
         practitioner = self.brief.roles.get(job, Practitioner())
         selected = practitioner.model or self.model
         if practitioner.name or practitioner.perspective:
@@ -428,6 +446,7 @@ class Desk:
             parts.append("evidence")
         prompt = "\n\n".join([(ROOT / f"{part}.md").read_text(encoding="utf8") for part in parts])
         if self.brief.length is not None and role in {
+            "develop",
             "write",
             "revise",
             "edit",
@@ -829,11 +848,13 @@ class Desk:
                 "author_decisions": revised["author_decisions"],
                 "source_revision": digest(b.text),
             }
+        draft_context: Data = {}
         if b.mode in ("edit", "revise"):
             text = b.text
             save(self.folder / "source.md", text)
         else:
             draft = await self.ask("draft", "write", {**brief, **contributions}, Writing)
+            draft_context["draft_author_decisions"] = draft["author_decisions"]
             text = prose(draft)
             save(self.folder / "draft.md", text)
             if b.mode == "draft":
@@ -849,7 +870,7 @@ class Desk:
         work = await self.ask(
             "revision",
             "revise",
-            {**context, "editor": editor, "measured_words_including_title": len(text.split())},
+            {**context, **draft_context, "editor": editor, "measured_words_including_title": len(text.split())},
             Writing,
         )
         for index in range(3):

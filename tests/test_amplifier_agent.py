@@ -399,6 +399,23 @@ async def test_text_only_exposes_flat_response_fields(world: Callable[..., FakeW
     assert tools[0].input_schema["required"] == list(fields)
 
 
+async def test_follow_up_is_one_more_turn_in_same_text_session(world: Callable[..., FakeWorld]) -> None:
+    fake = world(answers("Draft"), answers("Revision"))
+
+    async def react(text: str) -> str:
+        assert text == "Draft"
+        return "A different ending"
+
+    engine = AmplifierAgentIntelligence()
+    result = await (await engine.start(request(text_only=True), react)).result()
+    assert result.text == "Revision"
+    assert fake.sessions == [SessionOptions(persistence="ephemeral")]
+    assert [texts(i) for i in fake.inputs] == [["Do the work."], ["A different ending"]]
+    assert fake.options[0].tools == []
+    with pytest.raises(ValueError, match="text-only"):
+        await engine.start(request(), react)
+
+
 async def test_text_only_disables_builtins(world: Callable[..., FakeWorld]) -> None:
     fake = world(answers("done"))
     result = await (await AmplifierAgentIntelligence().start(request(text_only=True))).result()

@@ -81,6 +81,8 @@ A caller can supply a handoff from elsewhere. Use a nonblank `origin`, `perspect
 
 ### Optional development and reassessment
 
+For an integrated story, pass the `develop` result’s `handoff` in `advice=[handoff]` to `write` with the exact same premise. Only drafting receives this optional advice. With or without development, revision receives the first draft’s `author_decisions` as context it may reconsider. The readers and editor never receive the private note. Start older commissions in a fresh directory if a cached revision has a different input.
+
 A delegated author decision may specify exact wording in the report, for example `{"note":"Keep the question open","retain":["Who was there?"],"omit":["Obviously"]}`. Both lists are optional. Matching uses literal, case-sensitive substrings of the delivered title and body. The tool retains a noncompliant draft and returns `needs-review` with `choice_conflicts`. This check does not determine whether a passage honors a broader artistic intention.
 
 For a disputed finding, `mode="audit"` accepts the exact manuscript and one matching `editorial` handoff without direction. The editor checks the reviewer's claims against the source and returns a new editorial handoff. Use it as advice, with the original retained. As with any model judgment, inspect the quotes yourself.

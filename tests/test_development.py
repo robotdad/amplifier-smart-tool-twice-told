@@ -116,6 +116,26 @@ def test_no_anchoring(mode: str, fields: dict) -> None:
         lib.Commission.model_validate(dict(mode=mode, text=TEXT, **fields))
 
 
+@pytest.mark.parametrize("developed", [True, False])
+async def test_write_preserves_intent_only_for_revision(tmp_path: Path, developed: bool) -> None:
+    engine = Mock(implementation="test")
+    replies = [PROSE, READER, EDIT, {**PROSE, "body": "Revised text"}, READER]
+    engine.start = AsyncMock(side_effect=[Mock(result=AsyncMock(return_value=AgentResult(output=r))) for r in replies])
+    request = lib.Commission.model_validate(
+        {"mode": "write", "text": TEXT, "length": 1000, "advice": [attributed(PLAN)] if developed else None}
+    )
+    await lib.commission(request, tmp_path, intelligence=engine)
+    messages = [call.args[0].initial_message for call in engine.start.await_args_list]
+    assert len(messages) == 5
+    assert [i for i, m in enumerate(messages) if PROSE["author_decisions"] in m] == [3]
+    assert [i for i, m in enumerate(messages) if PLAN["conviction"] in m] == ([0] if developed else [])
+    assert all(TEXT.splitlines()[-1] not in messages[i] for i in [1, 4])
+    with pytest.raises(ValidationError, match="development handoffs"):
+        lib.Commission.model_validate({"mode": "write", "text": TEXT, "advice": [attributed(EDIT)]})
+    with pytest.raises(ValidationError, match="revision mismatch"):
+        lib.Commission.model_validate({"mode": "write", "text": TEXT, "advice": [attributed(PLAN, "another premise")]})
+
+
 async def test_alternatives_and_authority(tmp_path: Path) -> None:
     dev, _ = await stage(tmp_path / "plan", PLAN, mode="develop")
     trial, _ = await stage(

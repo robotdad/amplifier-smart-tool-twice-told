@@ -29,6 +29,32 @@ def lex(text: str) -> list[str]:
     return re.findall("[^\\W_]+(?:['\u2019][^\\W_]+)*", text.casefold().replace("\u2019", "'"))
 
 
+def local_returns(doc: Any) -> float | None:
+    """Nearby repeated trigram runs per 1,000 words, outside quotes, names excluded."""
+    offsets = {i: t.pos_ for t in doc for i in range(t.idx, t.idx + len(t))}
+    quotes = [m.start() for m in re.finditer('["\u201c\u201d]', doc.text)]
+    tags = []
+    words = []
+    for m in re.finditer(r"[^\W_]+(?:['\u2019][^\W_]+)*", doc.text):
+        words.append(m[0].casefold().replace("\u2019", "'"))
+        tags.append("quoted" if bisect_right(quotes, m.start()) % 2 else offsets[m.start()])
+    last: dict[tuple[str, ...], int] = {}
+    previous = -2
+    runs = 0
+    for i in range(len(words) - 2):
+        key = tuple(words[i : i + 3])
+        j = last.get(key, -100)
+        last[key] = i
+        if not 3 <= i - j <= 50:
+            continue
+        pos = set(tags[i : i + 3] + tags[j : j + 3])
+        if pos.intersection({"quoted", "PROPN"}) or not pos.intersection({"NOUN", "VERB", "ADJ", "ADV"}):
+            continue
+        runs += int(i > previous + 1)
+        previous = i
+    return 1000 * runs / len(words) if words else None
+
+
 def mtld(seq: list[str]) -> float | None:
     def f(w: list[str]) -> float | None:
         types = set()
@@ -435,6 +461,7 @@ def evaluate(path: Path, out: Path, baseline: str, individual: bool = False) -> 
         scores.append(
             {k: r[k] for k in ("id", "writer", "arm", "premise", "replicate", "pitch_hash", "body_hash")}
             | {"measures": result}
+            | ({"local_returns_v1": local_returns(doc)} if individual else {})
         )
     extra = {}
     out.mkdir(parents=True)

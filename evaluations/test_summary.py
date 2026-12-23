@@ -104,3 +104,17 @@ async def test_replay_with_no_model_and_no_mutation(tmp_path: Path, monkeypatch:
     with pytest.raises(ValueError, match="Changed report"):
         await finish(source, tmp_path / "third", None, first / "commentary.json", "amplifier-agent", None, None)
     assert engine.start.await_count == 1
+
+
+def test_calibration_brief_uses_only_shared_diagnostics() -> None:
+    data = sample()
+    assert module["briefing"](module["facts"](data))[0] == "writing-report-1"
+    data["maximum_score"] = 10
+    data["calibration"] = {"five": {"voice": {"ties": 1}, "use": {}}, "ten": {"voice": {"ties": 0}, "fidelity": {}}}
+    evidence = module["facts"](data)
+    assert module["briefing"](evidence)[0] == "writing-calibration-1"
+    assert evidence["calibration.voice"]["five"]["ties"] == 1
+    assert evidence["calibration.voice"]["ten"]["ties"] == 0
+    assert "calibration.fidelity" not in evidence
+    assert "calibration.use" not in evidence
+    assert "private" not in json.dumps(evidence)

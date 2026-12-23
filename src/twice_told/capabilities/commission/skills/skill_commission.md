@@ -36,7 +36,7 @@ For deeper development, choose only the passes that serve the work. Each of thes
 - `pitch` takes a premise or three existing openings in order. It returns three complete commissioning pitches including endings. Each gets its own reader and editor. Inspect `editor-1.json` through `editor-3.json` alongside the reading with the same number. Blocking findings from either yield `needs-review`.
 - `repitch` takes a single existing opening or pitch. It returns one complete proposal in `pitch-1.md` with `reader-1.json` and `editor-1.json`. Put preferred changes and details to protect in `direction`.
 - `teaser` takes the same inputs and protects the endings. Use this mode for spoiler-free requests. Each teaser gets a separate reading. All three modes stop before manuscript writing. The word range describes the eventual story.
-- `write` takes a selected pitch and includes editing. Use `draft` for an unedited manuscript.
+- `write` takes a premise or selected pitch and includes editing. Use `draft` for an unedited manuscript. Optional `advice` on `write` accepts only matching `develop` handoffs, for drafting alone. The revision stage receives the draft’s private creative decisions as nonbinding context.
 - `cold-read`, `edit` and `revise` take the prose itself. Request a reader response, editorial diagnosis or revision respectively.
 
 `condensed` takes a selected premise or pitch in `text` and stops at `condensed.md` (650 to 850 body words by default). Review the voice, turns and ending. After selection pass its exact contents in `approved_condensed` to a fresh `draft` or `write` with the original assignment, evidence and updated direction. The result records `approved_revision`. See the writer's `author_decisions` in the stage JSON.

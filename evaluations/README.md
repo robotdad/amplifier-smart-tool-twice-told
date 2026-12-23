@@ -1,5 +1,7 @@
 # Evaluating finished fiction
 
+For a new direct-chat versus library experiment, see [the campaign runner](CAMPAIGN.md). Planning is offline. Development is optional and off by default.
+
 To add a model briefing to an existing run without rerunning evidence, see [final summary from saved results](FRAMEWORK.md#final-summary-from-saved-results) and the [run-agent guide](AGENTS.md).
 
 For the combined writing report use the [single-story evaluation workflow](FRAMEWORK.md). Each model session receives one finished story. Only the final offline report matches Generic to Twice Told on the same assignment and writer. The standalone exploratory tools below also support other study designs.

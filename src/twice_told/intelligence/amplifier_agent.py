@@ -2,7 +2,7 @@
 
 import asyncio
 import base64
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from concurrent.futures import ThreadPoolExecutor
 import contextlib
 from datetime import UTC
@@ -70,7 +70,15 @@ UNDETECTED_CREDENTIALS = ("azure-openai", "github-copilot")
 class AmplifierAgentRun:
     """One Amplifier Agent session driven in a background task from construction, one turn at a time."""
 
-    def __init__(self, request: AgentRequest, provider: str, model: str, content: list[ContentPart]) -> None:
+    def __init__(
+        self,
+        request: AgentRequest,
+        provider: str,
+        model: str,
+        content: list[ContentPart],
+        follow_up: Callable[[str], Awaitable[str]] | None = None,
+    ) -> None:
+        self._follow_up = follow_up
         self._request = request
         self._provider = provider
         self._model = model
@@ -205,6 +213,19 @@ class AmplifierAgentRun:
                 error = describe(result.error) if result.error is not None else f"The turn ended {result.state}."
                 return self._end(AgentResult(text=self._last_text, error=error, session_id=self._session_id))
             if schema is None:
+                if self._follow_up is not None:
+                    callback, self._follow_up = self._follow_up, None
+                    if not self._last_text.strip():
+                        raise ValueError("Empty initial chat answer.")
+                    message = await callback(self._last_text)
+                    if not message.strip():
+                        raise ValueError("Empty chat follow-up.")
+                    if self._cancelling:
+                        return self._end(self._cancelled())
+                    self._flush()
+                    self._last_text = ""
+                    content = [TextPart(text=message)]
+                    continue
                 return self._end(AgentResult(text=self._last_text, session_id=self._session_id))
             problem = submission_problem(self._submitted, schema)
             if problem is None:
@@ -411,7 +432,12 @@ class AmplifierAgentIntelligence:
         with ThreadPoolExecutor(max_workers=1) as pool:
             pool.submit(asyncio.run, _probe(provider, model)).result()
 
-    async def start(self, request: AgentRequest) -> AmplifierAgentRun:
+    async def start(
+        self, request: AgentRequest, follow_up: Callable[[str], Awaitable[str]] | None = None
+    ) -> AmplifierAgentRun:
+        """Optionally continue a plain, ephemeral chat once, after a completed first answer."""
+        if follow_up is not None and (not request.text_only or request.output_schema is not None or request.resume):
+            raise ValueError("A follow-up requires a fresh text-only chat without a submission schema.")
         if request.text_only:
             request = AgentRequest.model_validate(request.model_dump())
         provider, model = parse_model(request.model)
@@ -421,7 +447,7 @@ class AmplifierAgentIntelligence:
         for path in request.images:
             data = base64.b64encode(await asyncio.to_thread(path.read_bytes)).decode("ascii")
             content.append(ImagePart(media_type=IMAGE_MEDIA_TYPES[path.suffix.lower()], data=data))
-        run = AmplifierAgentRun(request, provider, model, content)
+        run = AmplifierAgentRun(request, provider, model, content, follow_up)
         await run.running()
         return run
 
