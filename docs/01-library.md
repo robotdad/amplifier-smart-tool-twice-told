@@ -5,139 +5,84 @@ All other surfaces, including the CLI, are thin wrappers over the library and ad
 
 A failure the library can name raises `TwiceToldError` from `twice_told.schemas`, with a stable `code` to branch on, a `message`, and a `remedy`.
 
-## Commission
+## Narrative capabilities
 
-Use `lib.Commission(mode="challenge", text=manuscript)` for a contested review. Omit direction. Keep optional `roles` general enough to avoid giving away the intended reading. Choose how to collect the first two reports.
+Twice Told exposes 11 first-class model-backed capabilities in two groups:
 
-- By default a reader records friction (R) and the editor investigates it and adds discoveries (E).
-- With `discovery="independent"` the reader and editor each get the manuscript alone. Both reports are saved before either is shared.
-- With `discovery="huddle"` those independent reports are followed by a reader question and an editor reply in separate calls. Each sees both reports. The editor also sees the question. Each can add one finding (Q1 or H1) or none. Keep the comments even if neither adds a finding. They can change the interpretation of a passage.
+- **Consultative (caller holds the pen):** `cold_read`, `assess`, `critique`, `diagnose`, `revisit`, `develop`, `range_check`.
+- **Explicit commissioning (Twice Told writes):** `pitch`, `draft`, `write`, `redraft`.
 
-Optional `objections` are attributed note handoffs for this revision (P), introduced after discovery and any discussion. If there are findings, the writer answers and the editor rules in separate calls. Only a `test` ruling triggers a further call for selection. Expect two, four or five calls, plus two for a huddle. Inspect `findings.json` for the original reports, any exchange and the material seen at each turn. No revision is made.
+Each capability is an `async def` taking its own typed Pydantic request model, a dedicated work `directory: Path`, and optional `agent_provider`, `model`, `reasoning_effort`, and `intelligence` arguments:
 
-Start with `result["priority"]`. It is null if nothing was eligible. Otherwise `choice` names one eligible ID or `none` if the editor declines. Read `reason`, `experiment` (empty for none), `protect` and `reconsider_if` together. Only a selected test enters the editorial handoff's priorities. A test is advisory.
+```python
+async def <capability>(
+    request: <Capability>Request,
+    directory: Path,
+    agent_provider: AgentProvider | None = None,
+    model: str | None = None,
+    reasoning_effort: ReasoningEffort = DEFAULT_INTELLIGENCE_REASONING_EFFORT,
+    intelligence: Intelligence | None = None,
+) -> dict[str, Any]
+```
 
-`result["findings"]` keeps all original observations, sources, responses and judgments by ID. `test` means eligible, `retain-risk` keeps a cost visible and `answered` explains why the concern is closed. `findings.json` includes the revision, turns, first reports and selection. The handoff assessment carries this record as JSON for `redraft`. Use a new directory for reviews made with earlier formats.
+Every request model forbids extra fields (`ConfigDict(extra="forbid")`), so isolation is enforced by signature. Invalid request construction raises Pydantic's `ValidationError`. Read `twice-told <command> --help` (or `lib.skill("<command>")`) for the full request JSON and output shape of each capability.
 
-For an unprompted editorial assessment use `assess` with the manuscript alone. Inspect `handoff.report.assessment` as well as `priorities`. Editors test consequential actions from each participant's position, including what the telling may have supplied only in retrospect. A plausible scene can pass without a repair. This check also informs editing, editorial audits and pitch reviews within their existing calls.
+### Consultative capabilities
 
-`condensed` takes a selected premise or pitch in `text` and stops at `condensed.md` (650 to 850 body words by default). Review the voice, turns and ending. After selection pass its exact contents in `approved_condensed` to a fresh `draft` or `write` with the original assignment, evidence and updated direction. The result records `approved_revision`. See the writer's `author_decisions` in the stage JSON.
+- `cold_read(ColdReadRequest, directory)`: uncontaminated first-time reader response. Accepts only `text`, optional `roles`, and `timeout_seconds`. Keeps what the page explicitly states separate from what the reader inferred.
+- `assess(AssessRequest, directory)`: independent developmental assessment without a brief. Accepts only `text`, optional `roles`, and `timeout_seconds`. Reports observed friction and gaps honestly without constructing a preemptive defense for the author.
+- `critique(CritiqueRequest, directory)`: independent literary critique testing form, earned meaning, and competing interpretations (`reading`, `counterreading`, `at_risk`). Accepts only `text`, optional `roles`, and `timeout_seconds`.
+- `diagnose(DiagnoseRequest, directory)`: editorial diagnosis informed by a `reading` (or a fresh uncontaminated cold reading run automatically when `reading` is omitted), optional `direction`, optional `opening` (`{"text": prefix, "reading": prefix_handoff}`), and optional `advice`. Does not rewrite.
+- `revisit(RevisitRequest, directory)`: compares `earlier` (`TextReading`) against current `text` and `reading`, with optional `direction`. Returns `persistence`, `decision` (`"keep"` or `"test"`), and `rationale`.
+- `develop(DevelopRequest, directory)`: explores two competing structural directions (`conviction`, `first_path`, `second_path`, `recommendation`) from a premise or draft without writing a full manuscript.
+- `range_check(RangeCheckRequest, directory)`: checks two or more distinct manuscripts in `texts` for recurring habits of voice, syntax, and plot machinery. Accepts no `direction`. Returns ordered SHA-256 `revisions` and an editorial `report`.
 
-For prose use `"length":"natural"` for no target or `"length":1500` for an approximate target. Both skip automatic resizing. For hard limits use `minimum` and `maximum` instead, equal for an exact count. Condensed copies require a budget. For pitches a length refers to the eventual manuscript.
+### Explicit commissioning capabilities
 
-`review-brief` is the standard handoff for human selection once a manuscript exists. Pass its exact contents in `text`, including the ending. Optional `direction` can adjust the emphasis or approximate summary length. Omit length fields. A writer summarizes and quotes, a cold reader sees only the summary, and an editor checks it against the manuscript and advises on the work. Open `brief.html`, with the source folded away. Use `result.json` for the source revision, summary, excerpt, judgment and issues. Address any `needs-review` before delivery. The source remains in `source.md`. Re-brief after changes. For a new story, choose its own length independently, then run this mode in a fresh directory. Use `pitch` for unwritten proposals.
+- `pitch(PitchRequest, directory)`: commissions three standalone pitches with endings, each receiving an independent cold reading and editorial pitch review (seven calls). Set `single=True` for one focused repitch (three calls), or `spoiler_free=True` for three teasers without endings or pitch review (four calls).
+- `draft(DraftRequest, directory)`: commissions an unedited first draft (`draft.md`) from a premise or selected pitch, with optional `direction`, `advice`, and binding `author_choice`.
+- `write(WriteRequest, directory)`: commissions a complete narrative (`story.md`) with an uncontaminated first reading, editorial review, revision, bounded length adjustment, and a fresh final reading. Accepts optional `advice` containing `Handoff[Development]` items matching the premise revision.
+- `redraft(RedraftRequest, directory)`: rewrites or revises an existing manuscript under explicit `direction`, `editorial`, `advice`, or `author_choice` (at least one required), with optional `reading`. Default `verify=False` stops at an unverified `draft.md`; set `verify=True` to enforce word limits and run a fresh `final-reader` pass writing `story.md`.
 
-The brief takes three model calls plus one possible retry for a quotation mismatch. The summary runs before the reader and editor. This review does not confer a finished editorial or independent reading status on the manuscript. The HTML contains the entire text. Keep it within the same audience permissions as the source.
+For capabilities that accept length constraints (`develop`, `pitch`, `draft`, `write`, `redraft`), use `length="natural"` for no target or `length=1500` for an approximate target (both skip automatic resizing), or use `minimum` and `maximum` for hard body-word limits (default 2700 to 3300).
 
-Model-backed. Use `lib.Commission` to validate an assignment, then await `lib.commission`. For example, inside an async function
+### Independent practitioners and handoffs
+
+Use one directory per call. The caller owns practitioner lenses (`roles`) and decides which handoffs travel:
 
 ```python
 from pathlib import Path
 from twice_told import lib
 
-request = lib.Commission(mode="pitch", text="A museum buys its first missing exhibit.")
-result = await lib.commission(request, Path("museum"), agent_provider="codex")
-```
-
-```python
-async def commission(
-    request: Commission, directory: Path, agent_provider: AgentProvider | None = None,
-    model: str | None = None, reasoning_effort: ReasoningEffort = DEFAULT_INTELLIGENCE_REASONING_EFFORT,
-    intelligence: Intelligence | None = None,
-) -> dict[str, Any]
-```
-
-Use the [commission skill](../src/twice_told/capabilities/commission/skills/skill_commission.md) for request fields, mode boundaries and how to resume. Give each assignment a dedicated directory. Inspect the returned `status` before delivering the files. Invalid request construction raises Pydantic's `ValidationError`. Provider selection and injection follow the rules below.
-
-In `pitch` mode one call develops three complete proposals. Each gets its own reader and commissioning editor, seven calls in total. The editor sees only one pitch and its reading. Both can flag issues for review. Use `repitch` for one existing opening or proposal with its own reading and edit, three calls total. Use `teaser` for a spoiler-free request with three independent readings, four calls total. All three modes stop before prose development. When writing from a pitch, the author and editor reconsider when the audience learns each fact.
-
-### Independent practitioners
-
-Keep initial readings isolated. For editorial fit pass the actual commission in `direction` to `edit` or to `diagnose` with a matched reading. For recurring habits across work use `Commission(mode="range-check", text=first, companions=[second, third])`. One critic sees all supplied manuscripts together without direction. The result includes an ordered list of SHA-256 `revisions` and an editorial `report` with assessment, strengths to protect and priorities. It issues no single-work handoff.
-
-Use one directory per assignment. A single agent can run a managed commission, or different agents can do one job each. The caller owns the personas and decides which advice travels. For example, inside an async function with a string `text` and a Path `root`
-
-```python
 roles = {
     "reader": lib.Practitioner(name="Lee", perspective="I follow family loyalties."),
-    "editor": lib.Practitioner(model="github-copilot/claude-opus-5.5"),
-    "writer": lib.Practitioner(model="github-copilot/gemini-4-neon"),
+    "editor": lib.Practitioner(model="github-copilot/gpt-6.3-astra"),
+    "writer": lib.Practitioner(model="github-copilot/gpt-6.3-astra"),
 }
 
-
-async def run(mode, **fields):
-    job = lib.Commission(mode=mode, text=text, roles=roles, **fields)
-    return await lib.commission(job, root / mode, agent_provider="amplifier-agent", model="github-copilot/gpt-6.2-sol")
-
-
-reading = (await run("cold-read"))["handoff"]
-advice = (await run("diagnose", reading=reading))["handoff"]
-draft = await run("redraft", editorial=advice, reading=reading, minimum=550, maximum=850)
+reading = (await lib.cold_read(lib.ColdReadRequest(text=text, roles=roles), root / "read"))["handoff"]
+diagnosis = (await lib.diagnose(lib.DiagnoseRequest(text=text, reading=reading, roles=roles), root / "diagnose"))[
+    "handoff"
+]
+revised = await lib.redraft(
+    lib.RedraftRequest(text=text, editorial=diagnosis, reading=reading, minimum=550, maximum=850, roles=roles),
+    root / "redraft",
+)
 ```
 
-Check available model IDs locally. Each of these modes makes one model call. All roles share the provider and reasoning effort. A role model overrides the call default. Writing includes pitch generation, revision and resizing. Editing includes pitch review. Every reading uses the reader. Only the active profile enters a stage prompt directly. Reports deliberately carry attribution and perspective forward. The local request retains all supplied roles, so give independent agents only their own inputs.
+A caller can supply a handoff from elsewhere. Supply a nonblank `origin`, `perspective`, nonempty `material_seen` list, `revision` (lowercase SHA-256 of the exact UTF-8 text including title and whitespace), and `report`. A digest checks text identity; it cannot authenticate a claim of independence.
 
-A caller can supply a handoff from elsewhere. Use a nonblank `origin`, `perspective`, nonempty `material_seen` list, `revision` (lowercase SHA-256 of the exact UTF-8 text including title and whitespace) and `report`. For reading supply strings `retelling`, `experience`, `preserve` and a string list `blocking_issues`. For editorial supply strings `protect`, `assessment` and a string list `priorities`. See `lib.Commission.model_json_schema()` for the full shape. A digest checks text identity. It cannot authenticate a claim of independence. Screen profiles for spoilers and preserve separate agent comments. Redraft produces an unverified draft even when in range. Cold-read the exact new text in a fresh directory.
-
-### Optional development and reassessment
-
-For an integrated story, pass the `develop` result’s `handoff` in `advice=[handoff]` to `write` with the exact same premise. Only drafting receives this optional advice. With or without development, revision receives the first draft’s `author_decisions` as context it may reconsider. The readers and editor never receive the private note. Start older commissions in a fresh directory if a cached revision has a different input.
-
-A delegated author decision may specify exact wording in the report, for example `{"note":"Keep the question open","retain":["Who was there?"],"omit":["Obviously"]}`. Both lists are optional. Matching uses literal, case-sensitive substrings of the delivered title and body. The tool retains a noncompliant draft and returns `needs-review` with `choice_conflicts`. This check does not determine whether a passage honors a broader artistic intention.
-
-For a disputed finding, `mode="audit"` accepts the exact manuscript and one matching `editorial` handoff without direction. The editor checks the reviewer's claims against the source and returns a new editorial handoff. Use it as advice, with the original retained. As with any model judgment, inspect the quotes yourself.
-
-To distinguish first impressions from hindsight, send only an exact prefix to a fresh `cold-read`. Keep its result. Obtain a separate whole-text reading. On `diagnose` supply `opening={"text": prefix, "reading": prefix_handoff}` alongside the whole-text `reading`. The opening must be a proper prefix and both digests must match. This samples two independent responses. It cannot track one person's changing mind.
-
-Every operation below uses one model-backed stage. Each accepts the same per-role configuration as above, now including `critic`. Existing managed calls do not start extra stages. Stage completion says that the report exists. The writer retains the decision.
-
-```python
-# Inside an async function. Use a different folder for each job.
-async def report(folder, mode, text, **fields):
-    job = lib.Commission(mode=mode, text=text, **fields)
-    result = await lib.commission(job, root / folder, agent_provider="amplifier-agent")
-    if result["status"] != "complete":
-        raise RuntimeError(result["next"])
-    return result["handoff"]
-
-
-paths = await report("paths", "develop", premise)
-scenes = await report("scenes", "scene-test", premise, advice=[paths])
-# The writer can now draft with the original premise and advice=[paths, scenes].
-# For an existing manuscript, begin with the next three independent calls.
-first = await report("first", "assess", manuscript)
-reader = await report("reader", "cold-read", manuscript)
-critic = await report("critic", "critique", manuscript)
-editor = await report("weigh", "diagnose", manuscript, reading=reader, advice=[first])
-trial = await report("trial", "scene-test", manuscript, advice=[editor])
-request = lib.Commission(mode="redraft", text=manuscript, reading=reader, editorial=editor, advice=[trial, critic])
-result = await lib.commission(request, root / "revision", agent_provider="amplifier-agent")
-if result["status"] == "complete":
-    new = (root / "revision/draft.md").read_bytes().decode("utf8")
-    if new != manuscript:
-        current = await report("fresh", "cold-read", new)
-        comparison = await report(
-            "comparison", "revisit", new, reading=current, earlier={"text": manuscript, "reading": reader}
-        )
-```
-
-`develop` returns conviction, first_path, second_path and recommendation. `assess` uses the editorial report shape. `critique` returns reading, counterreading and at_risk. `scene-test` keeps question, first_scene, second_scene and tradeoff in the handoff. `revisit` returns persistence, decision (keep or test) and rationale. Each is attached to its input revision, including a premise when used. Only revisit takes a prior version, matched separately. A comparison can inform a trial on the newer revision. It cannot replace a fresh reading.
-
-A scene test uses six fresh calls. The writer finds three questions, tries each in prose and records a provisional preference before advice. Each reader gets one excerpt alone. The writer then weighs the three readings and any advice, selects one question and tests it two ways. Inspect `result["trials"]` for each question, text and attributed reading. Compare `result["provisional"]["favorite"]` with `result["selected"]` (both one-based). These are experiments. A finished work needs its own reading.
-
-Reserve direction for constraints. Use advice for fallible contributions. Use author_choice only for delegated decisions on draft and redraft. Both notes and choices use the usual handoff with a report containing a nonblank note. Caller assertions about identity and authority cannot be authenticated by the digest. The named profiles are included in local receipts, so use a new agent context with just audience material for independent work.
+Reserve `direction` for constraints, `advice` for fallible contributions, and `author_choice` for delegated decisions on `draft` and `redraft`. An `AuthorChoice` may include `retain` and `omit` exact case-sensitive substrings; a noncompliant draft is retained with `status="needs-review"` and `choice_conflicts`.
 
 ## Intelligence
 
-### Commission files and limits
+### Work files and limits
 
-The return value names the directory, primary outputs and next step. One caller owns each directory. Keep request.json, the numbered prose files and the stage JSON together. Each stage records the role, a digest of its prompt and schema, its answer and a checksum. Read result.json for completed steps and revision identities. A changed request or saved file requires a fresh directory. Copy the selected text into the next request. Preserve the prior directory for comparison.
+The return value names the directory, primary outputs and next step. One caller owns each directory. Keep `request.json`, prose files and stage JSON together. Each stage records the role, a digest of its prompt and schema, its answer and a checksum. Read `result.json` for completed steps and revision identities. A changed request or saved file requires a fresh directory.
 
-Word counts split the body on whitespace and exclude the title. The finished story gets one revision and at most two length adjustments. A shortfall, excess or blocking final response leaves the story available with `needs-review`. For a critique, `complete` means the report is available even if the passage has problems. A whole-text reader can see later paragraphs. This is no test of forward-only inference.
+Word counts split the body on whitespace and exclude the title. `write` and `redraft(verify=True)` perform at most two length adjustments. A shortfall, excess or blocking final response leaves the story available with `needs-review`. For a consultative call, `complete` means the report is available even if the passage has problems.
 
-Text-only calls send material to the selected provider. The caller must trust its configuration and any injected implementation to respect the request. The reader gets one work with no brief or prior diagnosis. Host instructions can still influence results. Use only material authorized for that provider.
-
-Pause and cancel take effect between stages. A running call may finish first. Interrupting the process can require repeating that call. There is no cost meter, live steering within a call, parallel writer support or automatic continuation between directories.
+Pause (`PAUSE`) and cancel (`CANCEL`) marker files in the work directory take effect between stages. A running call may finish first. Interrupting the process cancels the active run.
 
 ### Provider interface
 
@@ -163,10 +108,7 @@ class AgentRun(Protocol):
 
 `preflight` raises `TwiceToldError` naming what to configure when the implementation cannot run.
 `start` starts one agent and returns an `AgentRun` to stream its events, steer it, cancel it, or await its result. The request, event, and result models are in `twice_told.intelligence.schemas`.
-Permissions depend on the implementation. Without a workspace the shipped adapters use a new temporary folder, removed when the run ends. A temporary folder alone does not establish independent reading.
-Setting `AgentRequest.resume` to an earlier `AgentResult.session_id` continues that session instead of starting a fresh one. A request with `text_only=True` requires a fresh context. It rejects session resumption, a supplied workspace and extra inputs such as skills, images and MCP servers. The shipped adapters reject steering during text-only runs.
-
-A model-backed library function is `async def`: it awaits `result()` and cancels the run if it is interrupted.
+A request with `text_only=True` requires a fresh context. It rejects session resumption, a supplied workspace and extra inputs such as skills, images and MCP servers.
 
 `resolve_intelligence(agent_provider)` returns a shipped implementation, one per agent provider, each installed through the extra of the same name:
 
@@ -175,9 +117,6 @@ A model-backed library function is `async def`: it awaits `result()` and cancels
 
 Without an agent provider named, the first installed in that order is used; one that is not installed raises `TwiceToldError` with the command that installs it.
 `select_intelligence(intelligence, agent_provider, model, DEFAULT_INTELLIGENCE_MODELS)` is what a capability calls: an injected `intelligence` wins, and `model` falls back to the agent provider's entry in `DEFAULT_INTELLIGENCE_MODELS`.
-Another implementation is a module satisfying the protocol and a branch in that factory.
-
-In `pitch` mode one call develops three complete proposals. Each gets its own reader and commissioning editor, seven calls in total. The editor sees only one pitch and its reading. Both can flag issues for review. Use `repitch` for one existing opening or proposal with its own reading and edit, three calls total. Use `teaser` for a spoiler-free request with three independent readings, four calls total. All three modes stop before prose development. When writing from a pitch, the author and editor reconsider when the audience learns each fact.
 
 ## Intelligence models
 
@@ -205,22 +144,6 @@ Raises `TwiceToldError` when the name is not a capability, naming the ones that 
 ```python
 def skill(capability: str | None = None) -> str
 ```
-
-The capabilities the skill lists, one entry each, driven by the same table the CLI is built from:
-
-```python
-class Capability(NamedTuple):
-    name: str
-    summary: str
-    model_backed: bool
-    skill: str
-    resources: tuple[str, ...] = ()
-```
-
-- `name` and `summary`: the command's name and its line in the tool's capability list.
-- `model_backed`: whether it runs through the `Intelligence` interface, which decides the kind shown in both skills.
-- `skill`: the capability's skill body, a Markdown file relative to the installed package root, written without frontmatter, title, or kind line because the renderer supplies them.
-- `resources`: the files that body refers to, relative to the installed package root, listed under `<skill_resources>` in the capability's skill. The block is omitted when there are none.
 
 ## Version
 

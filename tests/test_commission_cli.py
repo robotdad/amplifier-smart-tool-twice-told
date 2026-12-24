@@ -9,19 +9,19 @@ from twice_told import lib
 from twice_told.cli import app
 
 
-def test_commission_cli_passes_validated_request_and_prints_status(
+def test_capability_cli_passes_validated_request_and_prints_status(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    assignment = lib.Commission(mode="pitch", text="A caf\u00e9 for former spies.")
+    assignment = lib.PitchRequest(text="A caf\u00e9 for former spies.")
     brief = tmp_path / "brief.json"
     brief.write_text(assignment.model_dump_json(), encoding="utf-8-sig")
     directory = tmp_path / "result"
     command = AsyncMock(return_value={"status": "paused"})
-    monkeypatch.setattr(lib, "commission", command)
+    monkeypatch.setattr(lib, "pitch", command)
     result = CliRunner().invoke(
         app,
         [
-            "commission",
+            "pitch",
             "--request",
             str(brief),
             "--directory",
@@ -41,12 +41,15 @@ def test_commission_cli_passes_validated_request_and_prints_status(
     assert json.loads(result.stdout) == {"status": "paused"}
 
 
-@pytest.mark.parametrize("payload", [b"{}", b"{", b"\xff"])
+@pytest.mark.parametrize(
+    "payload",
+    [b"{}", b"{", b"\xff", b'{"text": "Story", "direction": "forbidden"}'],
+)
 def test_bad_request_reports_a_usage_error_before_creating_work(tmp_path: Path, payload: bytes) -> None:
     brief = tmp_path / "brief.json"
     brief.write_bytes(payload)
     directory = tmp_path / "result"
-    result = CliRunner().invoke(app, ["commission", "--request", str(brief), "--directory", str(directory)])
+    result = CliRunner().invoke(app, ["cold-read", "--request", str(brief), "--directory", str(directory)])
     assert result.exit_code == 2
-    assert "commission --help" in result.stderr
+    assert "cold-read --help" in result.stderr
     assert not directory.exists()

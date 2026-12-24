@@ -3,16 +3,16 @@ smart_tool_format: 1
 name: twice-told
 version: 0.1.0
 description: >-
-  Develops three standalone pitches from a premise, writes short fiction and offers reader responses, editing and revision of supplied prose
+  Independent narrative reading, developmental diagnosis, critique, revision comparison and story development for writers holding the pen, plus explicit commissioning of pitches and prose.
 use_cases:
   - >-
-    Develop three commissioning pitches with endings, request spoiler-free teasers or commission a story from a selected pitch.
+    Get an uncontaminated cold-read, developmental assessment or literary critique of a draft without leaking authorial intent.
   - >-
-    Investigate a confusing passage, edit a manuscript or revise it with creative direction.
+    Diagnose a manuscript against a cold reading and direction, or compare an earlier draft and reading against a revision with revisit.
   - >-
-    Explore two story directions, compare scene trials and obtain independent developmental or critical readings.
+    Explore competing structural directions with develop, or check a set of stories for recurring habits with range-check.
   - >-
-    Prepare a commissioning brief from an existing manuscript with a verified voice sample, full arc and separate editorial judgment.
+    Explicitly commission pitches, an unedited draft, a finished story or a directed redraft when you want Twice Told to write.
 platforms:
   - linux
   - macos
@@ -34,21 +34,27 @@ requires:
 
 ---
 
-Develops three standalone pitches from a premise, writes short fiction and offers reader responses, editing and revision of supplied prose.
+Independent narrative reading, editorial diagnosis, critique, revision comparison and story development for writers holding the pen, plus explicit commissioning of pitches and prose.
 
 **The library is the tool.** `twice_told.lib` holds every capability. The CLI is a thin
 wrapper over it, so anything you can do from the shell you can also do from Python.
 
 ## When to reach for it
 
-- Use `commission` to draft across forms or inspect recurring habits with `range-check`. See `commission --help` for request modes and recovery.
-- Supply verified evidence for factual drafts. Reporting, independent fact checking and serial continuity remain external.
+Twice Told has two distinct surfaces. Choose the one that matches who holds the pen:
+
+- **Consultative (caller holds the pen):**
+  - Before drafting (or whenever a draft feels too obvious), use `develop` to explore two genuinely different structural directions and push past the first default version of a premise.
+  - After drafting, use `cold-read`, `assess`, `critique`, `diagnose`, `revisit` and `range-check` to get uncontaminated outside readings of your own drafts and compare revisions. `cold-read`, `assess`, `critique` and `range-check` enforce isolation by signature and do not accept briefs or direction.
+- **Explicit commissioning (Twice Told writes):** use `pitch`, `draft`, `write` or `redraft` only when you explicitly want Twice Told to generate pitches or prose.
+- Supply verified evidence for factual work. Reporting, independent fact checking and serial continuity remain external.
 
 ## Before writing code
 
 Every capability has its own skill. Read `twice-told <command> --help` before calling it: it
-carries how to call it and what it returns. Do not fill gaps from memory. The library source beside this file, `lib.py`, carries the signatures. The
-repository's `docs/01-library.md` and `docs/02-cli.md` carry the rest.
+carries how to call it and what it returns. Do not fill gaps from memory. The library source
+beside this file, `lib.py`, carries the signatures. The repository's `docs/01-library.md` and
+`docs/02-cli.md` carry the rest.
 
 ## Install
 
@@ -56,7 +62,7 @@ Clone https://github.com/robotdad/amplifier-smart-tool-twice-told and run from t
 
 ```bash
 uv run --no-default-groups twice-told manifest
-uv run --no-default-groups --extra codex twice-told commission --help
+uv run --no-default-groups --extra codex twice-told cold-read --help
 ```
 
 Use `--extra amplifier-agent` for Amplifier Agent. For a persistent CLI install, run `uv tool install ".[codex]"` from this directory. Refresh that local installation with `uv tool install --reinstall ".[codex]"` after updating the checkout. Use the same extra for both commands.

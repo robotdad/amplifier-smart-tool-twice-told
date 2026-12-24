@@ -14,10 +14,70 @@ DISTRIBUTION = "twice-told"
 # the Markdown in the `skills/` folder beside its code, at `capabilities/<name>/skills/skill_<capability>.md`.
 CAPABILITIES = (
     Capability(
-        "commission",
-        "Commission narrative prose, review one work or check range across manuscripts.",
+        "cold-read",
+        "Uncontaminated first-time reader response to audience prose without a brief.",
         model_backed=True,
-        skill="capabilities/commission/skills/skill_commission.md",
+        skill="capabilities/commission/skills/skill_cold_read.md",
+    ),
+    Capability(
+        "assess",
+        "Independent developmental assessment of a manuscript without a brief.",
+        model_backed=True,
+        skill="capabilities/commission/skills/skill_assess.md",
+    ),
+    Capability(
+        "critique",
+        "Independent literary critique testing form and competing interpretations.",
+        model_backed=True,
+        skill="capabilities/commission/skills/skill_critique.md",
+    ),
+    Capability(
+        "diagnose",
+        "Editorial diagnosis informed by a reading and optional direction.",
+        model_backed=True,
+        skill="capabilities/commission/skills/skill_diagnose.md",
+    ),
+    Capability(
+        "revisit",
+        "Compare an earlier manuscript and reading against a revised version and its reading.",
+        model_backed=True,
+        skill="capabilities/commission/skills/skill_revisit.md",
+    ),
+    Capability(
+        "develop",
+        "Explore two competing structural directions from a premise or draft.",
+        model_backed=True,
+        skill="capabilities/commission/skills/skill_develop.md",
+    ),
+    Capability(
+        "range-check",
+        "Check distinct manuscripts for recurring habits of voice, syntax and plot machinery.",
+        model_backed=True,
+        skill="capabilities/commission/skills/skill_range_check.md",
+    ),
+    Capability(
+        "pitch",
+        "Commission three standalone pitches with endings, a single repitch, or spoiler-free teasers.",
+        model_backed=True,
+        skill="capabilities/commission/skills/skill_pitch.md",
+    ),
+    Capability(
+        "draft",
+        "Commission an unedited first draft from a premise or selected pitch.",
+        model_backed=True,
+        skill="capabilities/commission/skills/skill_draft.md",
+    ),
+    Capability(
+        "write",
+        "Commission a complete narrative with reading, editorial review, revision and final reading.",
+        model_backed=True,
+        skill="capabilities/commission/skills/skill_write.md",
+    ),
+    Capability(
+        "redraft",
+        "Commission a rewrite or revision of an existing manuscript under explicit direction or findings.",
+        model_backed=True,
+        skill="capabilities/commission/skills/skill_redraft.md",
     ),
     Capability(
         "manifest", "Print the tool's manifest as JSON.", model_backed=False, skill="core/skills/skill_manifest.md"

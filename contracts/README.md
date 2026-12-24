@@ -1,28 +1,22 @@
 # Twice Told contracts
 
-**All seven contracts approved 18 December 2026 | Commissions and continuity amended 19 December 2026**
+**All seven contracts approved 18 December 2026 | Amended 19-21 December 2026, 24 December 2026**
 
-The revision to promise 8 in Narrative commissions covers human review briefs and optional condensed development. It awaits owner review.
+The 24 December 2026 cleanup separates consultative capabilities (`cold-read`, `assess`, `critique`, `diagnose`, `revisit`, `develop`, `range-check`) from explicit commissioning (`pitch`, `draft`, `write`, `redraft`), folds Smart Tool surface commitments and signature-enforced isolation into Contract 7, removes preemptive defense and simulated internal writer defense from editorial practice, and drops `review-brief`, `condensed`, `scene-test`, `audit`, `edit` and `revise` as standalone modes.
 
-The owner approved [editorial practice](editorial-practice.md) 5 on 21 December 2026. It covers whether participants can plausibly act on what they know.
+Each includes an example check and identifies the decisions it leaves open. For evidence from individual exercises see the [work record](../docs/WORK-RECORD.md).
 
-The owner approved [editorial practice](editorial-practice.md) 9 on 21 December 2026. It covers independent discovery, optional discussion and selection of a single test in contested reviews.
+1. [Narrative commissions](narrative-commissions.md) (amended 24 December 2026)
 
-The earlier invocation and recovery amendment and the proposed form and range additions in contracts 1 and 3 await review.
-
-Each includes an example check and identifies the decisions it leaves open.
-
-1. [Narrative commissions](narrative-commissions.md) (approved)
-
-   What is the writer being asked to deliver, and where does the commission end?
+   What is the writer being asked to deliver in an explicit commission, and where does it end?
 
 2. [Creative exploration and direction](creative-direction.md) (amended 20 December 2026)
 
    What did the creator choose, and how far does that choice carry?
 
-3. [Reading, editing and revision](editorial-practice.md) (amended 20 December 2026)
+3. [Reading, editing and revision](editorial-practice.md) (amended 24 December 2026)
 
-   What did a reader understand from this version, and what should an editor preserve?
+   What did a reader understand from this version, and what should an editor report and preserve?
 
 4. [Narrative continuity and reusable discoveries](narrative-continuity.md) (approved)
 
@@ -36,12 +30,12 @@ Each includes an example check and identifies the decisions it leaves open.
 
    Which versions, dependencies and decisions travel with the work?
 
-7. [Invocation, results and recovery](tool-behavior.md) (amendment proposed)
+7. [Invocation, results and recovery](tool-behavior.md) (amended 24 December 2026)
 
-   What can a caller expect on success, interruption or partial completion?
+   How are capabilities shaped and isolated, and what can a caller expect on success, interruption or partial completion?
 
 ## Where the boundaries meet
 
 A commissioning request defines the deliverable. Creative direction governs selections. Narrative continuity determines what a selection establishes in a story. The artifact contract deals with referencing and exchanging it. The editorial contract governs the evidence for a reading. Factual work also needs the evidence contract, regardless of whether the prose is convincing. Tool behavior applies to all of them.
 
-[Vision](../docs/00-vision.md) | [Review guide](../docs/review.md)
+[Vision](../docs/00-vision.md) | [Review guide](../docs/review.md) | [Supporting research](../research/README.md)

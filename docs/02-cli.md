@@ -18,21 +18,42 @@ twice-told <command> --help   that command's skill, written for an agent about t
 
 `--help` on the tool prints what `lib.skill()` returns and on a command what `lib.skill("<command>")` returns; the CLI adds nothing of its own.
 
-## twice-told commission
+## Consultative capabilities
 
-For a contested review use `{"mode":"challenge","text":"The lift went sideways."}`. By default the editor sees the reader’s report. Add `"discovery":"independent"` for separate first impressions or `"discovery":"huddle"` to follow those impressions with a reader question and editor reply. Read `priority` for the editor’s choice and `findings.json` for the original reports, any exchange and all dispositions.
-
-The [development example](01-library.md#optional-development-and-reassessment) uses the same JSON fields as `--request`. For a first editorial assessment use `{"mode":"assess","text":"The lift went sideways."}`. Pass the contents of handoff files as JSON objects, not filenames.
-
-Pass `roles`, `reading` and `editorial` inside the request JSON. The [practitioner example](01-library.md#independent-practitioners) describes the same fields. For example, `{"mode":"cold-read","text":"The lift went sideways.","roles":{"reader":{"name":"Lee","model":"github-copilot/gpt-6.2-sol"}}}` uses `--agent-provider amplifier-agent`.
+All consultative commands read a UTF-8 JSON request file validated against that capability's request model and print the result as JSON:
 
 ```bash
-twice-told commission --request brief.json --directory work [--agent-provider codex] [--model ID] [--reasoning-effort high]
+twice-told <command> --request request.json --directory work [--agent-provider codex] [--model ID] [--reasoning-effort high]
 ```
 
-For a producer reviewing an existing piece, set `mode` to `review-brief` and `text` to the complete manuscript. Use a fresh directory. Open `brief.html` after checking the status. It contains the full manuscript, including any sensitive material.
+Where `<command>` is one of:
 
-Reads a UTF-8 JSON [commission](01-library.md#commission) and prints the result of `lib.commission` as JSON. The library selects the provider and model by default. A successful invocation still requires checking `status` for incomplete work.
+- `cold-read` -> `lib.cold_read` (`ColdReadRequest`)
+- `assess` -> `lib.assess` (`AssessRequest`)
+- `critique` -> `lib.critique` (`CritiqueRequest`)
+- `diagnose` -> `lib.diagnose` (`DiagnoseRequest`)
+- `revisit` -> `lib.revisit` (`RevisitRequest`)
+- `develop` -> `lib.develop` (`DevelopRequest`)
+- `range-check` -> `lib.range_check` (`RangeCheckRequest`)
+
+Pass the contents of prior `handoff.json` files as JSON objects inside `--request`, not filenames. `cold-read`, `assess`, `critique` and `range-check` reject `direction`, briefs and prior reports with exit code 2.
+
+## Explicit commissioning capabilities
+
+Use these commands only when you explicitly want Twice Told to pitch or write prose:
+
+```bash
+twice-told <command> --request request.json --directory work [--agent-provider codex] [--model ID] [--reasoning-effort high]
+```
+
+Where `<command>` is one of:
+
+- `pitch` -> `lib.pitch` (`PitchRequest`; set `"single": true` for one repitch or `"spoiler_free": true` for teasers)
+- `draft` -> `lib.draft` (`DraftRequest`)
+- `write` -> `lib.write` (`WriteRequest`)
+- `redraft` -> `lib.redraft` (`RedraftRequest`; set `"verify": true` to enforce length and run a final cold reading)
+
+The library selects the provider and model by default. A successful invocation still requires checking `status` for `needs-review` or incomplete work.
 
 ## twice-told manifest
 

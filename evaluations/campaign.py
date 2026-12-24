@@ -238,30 +238,32 @@ async def chat(
 
 
 async def writing(cell: Assignment, plan: Plan, engine: AmplifierAgentIntelligence, folder: Path) -> Row:
-    async def commission(mode: Literal["develop", "write"], advice: list[Row] | None = None) -> Row:
-        job = lib.Commission.model_validate(
-            {
-                "mode": mode,
-                "text": cell.premise,
-                "direction": TASK,
-                "length": 1000,
-                "advice": advice,
-            }
-        )
-        result = await lib.commission(
-            job,
-            folder / mode,
-            model=cell.writer,
-            reasoning_effort=plan.effort,
-            agent_provider="amplifier-agent",
-            intelligence=engine,
-        )
+    async def run_step(mode: Literal["develop", "write"], advice: list[Row] | None = None) -> Row:
+        payload = {"text": cell.premise, "direction": TASK, "length": 1000, "advice": advice}
+        if mode == "develop":
+            result = await lib.develop(
+                lib.DevelopRequest.model_validate(payload),
+                folder / mode,
+                model=cell.writer,
+                reasoning_effort=plan.effort,
+                agent_provider="amplifier-agent",
+                intelligence=engine,
+            )
+        else:
+            result = await lib.write(
+                lib.WriteRequest.model_validate(payload),
+                folder / mode,
+                model=cell.writer,
+                reasoning_effort=plan.effort,
+                agent_provider="amplifier-agent",
+                intelligence=engine,
+            )
         if result["status"] not in ("complete", "needs-review"):
             raise RuntimeError("Incomplete commission. Inspect its private folder.")
         return result
 
-    advice = [(await commission("develop"))["handoff"]] if plan.development else None
-    result = await commission("write", advice)
+    advice = [(await run_step("develop"))["handoff"]] if plan.development else None
+    result = await run_step("write", advice)
 
     def text(stage: str) -> Row:
         record = load(folder / "write" / (stage + ".json"))["result"]

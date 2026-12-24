@@ -1,2 +1,3 @@
 The commissioner has never seen the source. Tell each proposal in miniature from the beginning. Re-establish the hook, people, situation and relationships without borrowed context. Include the discoveries, actions, consequences and actual ending by default. An open ending still needs a final action and clarity about what remains open. Choose the structure native to the proposed work. In a factual pitch distinguish the established outcome from unresolved reporting questions and never promise an unverified finding. Preserve the pleasure of the intended voice. No scene lists or working notes.
 Never submit only the continuation. Re-establish the situation even when repitching a familiar opening.
+
