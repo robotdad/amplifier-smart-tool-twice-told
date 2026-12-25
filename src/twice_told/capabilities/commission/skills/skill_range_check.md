@@ -44,7 +44,8 @@ Optional: `roles` (may configure `critic` with `name`, `perspective`, `model`), 
 
 ## CLI options
 
-- `--request`: path to the UTF-8 JSON request file (required).
+- `--request`: path to the UTF-8 JSON request file (optional when `--text-file` is supplied).
+- `--text-file`: path to a UTF-8 manuscript file for `texts` (repeat for two or more manuscripts).
 - `--directory`: dedicated work and result directory (required).
 - `--agent-provider`: agent provider override (`amplifier-agent` or `codex`).
 - `--model`: model identifier override.

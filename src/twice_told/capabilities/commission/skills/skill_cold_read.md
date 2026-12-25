@@ -8,7 +8,7 @@ CLI:
 
 ```bash
 twice-told cold-read \
-  --request request.json \
+  --text-file draft.md \
   --directory ./work/cold-read \
   --agent-provider amplifier-agent \
   --model openai/gpt-5.4 \
@@ -44,7 +44,8 @@ Optional: `roles` (may configure `reader` with `name`, `perspective`, `model`), 
 
 ## CLI options
 
-- `--request`: path to the UTF-8 JSON request file (required).
+- `--request`: path to the UTF-8 JSON request file (optional when `--text-file` is supplied).
+- `--text-file`: path to a UTF-8 manuscript file for `text` (overrides `request.text` if both are given).
 - `--directory`: dedicated work and result directory (required).
 - `--agent-provider`: agent provider override (`amplifier-agent` or `codex`).
 - `--model`: model identifier override.

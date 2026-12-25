@@ -64,7 +64,13 @@ Optional:
 
 ## CLI options
 
-- `--request`: path to the UTF-8 JSON request file (required).
+- `--request`: path to the UTF-8 JSON request file (optional when file flags are supplied).
+- `--text-file`: path to a UTF-8 manuscript file for `text`.
+- `--reading-file`: path to a UTF-8 JSON handoff file (`handoff.json` from `cold-read`) for `reading`.
+- `--editorial-file`: path to a UTF-8 JSON handoff file (`handoff.json` from `diagnose` or `assess`) for `editorial`.
+- `--direction`: optional short direction string for `direction`.
+- `--length`: optional target body word count for `length`.
+- `--verify` / `--no-verify`: toggle resize and final cold-read verification for `verify`.
 - `--directory`: dedicated work and result directory (required).
 - `--agent-provider`: agent provider override (`amplifier-agent` or `codex`).
 - `--model`: model identifier override.

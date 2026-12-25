@@ -52,7 +52,10 @@ Twice Told has two distinct surfaces. Choose the one that matches who holds the 
 ## Before writing code
 
 Every capability has its own skill. Read `twice-told <command> --help` before calling it: it
-carries how to call it and what it returns. Do not fill gaps from memory. The library source
+carries how to call it and what it returns. On the CLI, you can pass `--text-file`, `--reading-file`,
+`--editorial-file`, `--earlier-text-file`, `--earlier-reading-file`, `--direction`, and `--length`
+directly instead of serializing manuscripts and `handoff.json` files into a temporary `--request` JSON
+(or combine them with `--request`). Do not fill gaps from memory. The library source
 beside this file, `lib.py`, carries the signatures. The repository's `docs/01-library.md` and
 `docs/02-cli.md` carry the rest.
 

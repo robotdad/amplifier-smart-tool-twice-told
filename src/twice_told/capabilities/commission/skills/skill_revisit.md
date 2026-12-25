@@ -8,7 +8,10 @@ CLI:
 
 ```bash
 twice-told revisit \
-  --request request.json \
+  --text-file draft2.md \
+  --reading-file ./work/read-2/handoff.json \
+  --earlier-text-file draft1.md \
+  --earlier-reading-file ./work/read-1/handoff.json \
   --directory ./work/revisit \
   --agent-provider amplifier-agent \
   --model openai/gpt-5.4 \
@@ -52,7 +55,12 @@ Optional: `direction`, `roles` (may configure `editor`), `timeout_seconds` (posi
 
 ## CLI options
 
-- `--request`: path to the UTF-8 JSON request file (required).
+- `--request`: path to the UTF-8 JSON request file (optional when file flags are supplied).
+- `--text-file`: path to the revised UTF-8 manuscript file for `text`.
+- `--reading-file`: path to the revised `handoff.json` from `cold-read` for `reading`.
+- `--earlier-text-file`: path to the earlier UTF-8 manuscript file for `earlier.text`.
+- `--earlier-reading-file`: path to the earlier `handoff.json` from `cold-read` for `earlier.reading`.
+- `--direction`: optional short direction string for `direction`.
 - `--directory`: dedicated work and result directory (required).
 - `--agent-provider`: agent provider override (`amplifier-agent` or `codex`).
 - `--model`: model identifier override.

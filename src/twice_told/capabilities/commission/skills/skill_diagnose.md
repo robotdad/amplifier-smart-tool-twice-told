@@ -52,7 +52,10 @@ Optional:
 
 ## CLI options
 
-- `--request`: path to the UTF-8 JSON request file (required).
+- `--request`: path to the UTF-8 JSON request file (optional when `--text-file` is supplied).
+- `--text-file`: path to a UTF-8 manuscript file for `text`.
+- `--reading-file`: path to a UTF-8 JSON handoff file (`handoff.json` from `cold-read`) for `reading`.
+- `--direction`: short authorial direction string for `direction`.
 - `--directory`: dedicated work and result directory (required).
 - `--agent-provider`: agent provider override (`amplifier-agent` or `codex`).
 - `--model`: model identifier override.
