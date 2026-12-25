@@ -1,4 +1,6 @@
-Consultative capability. Obtain an independent developmental assessment of a manuscript without a brief.
+Consultative capability. Obtain a blind developmental editorial assessment of a manuscript without a brief.
+
+Unlike `cold-read` (which reports a naive reader's experience), `assess` audits causality, chronology, character agency, who knows or sees what, and unmotivated leaps, then offers up to three small craft experiments. Consider running it before calling a draft finished.
 
 The editor sees only the manuscript (and an optional general editor profile). Isolation is enforced by signature: this capability does not accept direction, briefs, or prior reports.
 

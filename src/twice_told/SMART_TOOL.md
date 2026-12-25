@@ -45,7 +45,14 @@ Twice Told has two distinct surfaces. Choose the one that matches who holds the 
 
 - **Consultative (caller holds the pen):**
   - Before drafting (or whenever a draft feels too obvious), use `develop` to explore two genuinely different structural directions and push past the first default version of a premise.
-  - After drafting, use `cold-read`, `assess`, `critique`, `diagnose`, `revisit` and `range-check` to get uncontaminated outside readings of your own drafts and compare revisions. `cold-read`, `assess`, `critique` and `range-check` enforce isolation by signature and do not accept briefs or direction.
+  - After drafting, pick the outside eye that matches the question:
+    - `cold-read`: naive reader experience (what landed, where they stumbled, what they had to supply).
+    - `assess`: blind developmental editor (audits causality, chronology, who knows or sees what, and unmotivated leaps). Before calling a draft finished, consider running `assess`; it catches structural and logic holes that a cold reader often glides past.
+    - `critique`: literary critique and counterreading.
+    - `diagnose`: briefed editor checking a draft against a `direction` and/or a `cold-read`.
+    - `revisit`: compares an earlier draft and its cold-read against a revision.
+    - `range-check`: checks a set of separate manuscripts for recurring habits.
+  - `cold-read`, `assess`, `critique` and `range-check` enforce isolation by signature and do not accept briefs or direction.
 - **Explicit commissioning (Twice Told writes):** use `pitch`, `draft`, `write` or `redraft` only when you explicitly want Twice Told to generate pitches or prose.
 - Supply verified evidence for factual work. Reporting, independent fact checking and serial continuity remain external.
 
